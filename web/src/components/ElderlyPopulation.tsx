@@ -145,33 +145,132 @@ export const ElderlyPopulation: React.FC<ElderlyPopulationProps> = ({
               </div>
             </div>
 
-            {/* Barra Visual de Proporção Populacional */}
+            {/* Gráfico Donut (Rosca) e Distribuição Demográfica */}
             {populacao.populacao_total && populacao.populacao_60_mais && (
-              <div className="mb-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                <div className="flex justify-between items-center text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                  <span>Composição Etária Global</span>
-                  <span>{populacao.proporcao_idosos?.toFixed(1)}% são pessoas idosas (60+ anos)</span>
-                </div>
-                <div className="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex shadow-inner">
-                  <div
-                    className="h-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.max(0, populacao.proporcao_idosos || 0))}%` }}
-                    title={`População 60+: ${populacao.proporcao_idosos?.toFixed(2)}%`}
-                  />
-                  <div
-                    className="h-full bg-sky-400 dark:bg-sky-600 opacity-60"
-                    style={{ width: `${100 - Math.min(100, Math.max(0, populacao.proporcao_idosos || 0))}%` }}
-                    title="População abaixo de 60 anos"
-                  />
-                </div>
-                <div className="flex items-center gap-6 mt-3 text-xs text-slate-500 font-medium">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
-                    <span>60 anos ou mais ({formatInt(populacao.populacao_60_mais)})</span>
+              <div className="mb-6 p-5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
+                  {/* SVG Donut Chart */}
+                  <div className="flex flex-col sm:flex-row items-center gap-6">
+                    <div className="relative w-36 h-36 flex-shrink-0">
+                      {(() => {
+                        const r = 52;
+                        const circ = 2 * Math.PI * r;
+                        const pct = Math.min(100, Math.max(0, populacao.proporcao_idosos || 0));
+                        const offset = circ - (pct / 100) * circ;
+                        return (
+                          <svg
+                            className="w-full h-full transform -rotate-90"
+                            viewBox="0 0 130 130"
+                            aria-label={`Gráfico de rosca: ${pct.toFixed(1)}% idosos e ${(100 - pct).toFixed(1)}% abaixo de 60 anos`}
+                          >
+                            {/* Fundo / Menores de 60 anos */}
+                            <circle
+                              cx="65"
+                              cy="65"
+                              r={r}
+                              fill="transparent"
+                              stroke="currentColor"
+                              strokeWidth="16"
+                              className="text-sky-200 dark:text-sky-900/50"
+                            />
+                            {/* Segmento 60+ anos */}
+                            <circle
+                              cx="65"
+                              cy="65"
+                              r={r}
+                              fill="transparent"
+                              stroke="currentColor"
+                              strokeWidth="16"
+                              strokeDasharray={circ}
+                              strokeDashoffset={offset}
+                              strokeLinecap="round"
+                              className="text-emerald-500 dark:text-emerald-400 transition-all duration-700 ease-out"
+                            />
+                          </svg>
+                        );
+                      })()}
+                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span className="text-xl font-black text-slate-900 dark:text-white leading-none">
+                          {populacao.proporcao_idosos?.toFixed(1)}%
+                        </span>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-1">
+                          60+ Anos
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Detalhamento Numérico ao lado do Donut */}
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 flex-shrink-0" />
+                        <span className="text-slate-700 dark:text-slate-300 font-medium">
+                          Idosos (60+ anos):
+                        </span>
+                        <strong className="font-bold text-slate-900 dark:text-white font-mono">
+                          {formatInt(populacao.populacao_60_mais)}
+                        </strong>
+                        <span className="text-xs text-slate-400">
+                          ({populacao.proporcao_idosos?.toFixed(2)}%)
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="w-3.5 h-3.5 rounded-full bg-sky-300 dark:bg-sky-700 flex-shrink-0" />
+                        <span className="text-slate-700 dark:text-slate-300 font-medium">
+                          Menos de 60 anos:
+                        </span>
+                        <strong className="font-bold text-slate-900 dark:text-white font-mono">
+                          {formatInt(populacao.populacao_total - populacao.populacao_60_mais)}
+                        </strong>
+                        <span className="text-xs text-slate-400">
+                          ({(100 - (populacao.proporcao_idosos || 0)).toFixed(2)}%)
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-1 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                        <span>Total de Habitantes:</span>
+                        <strong className="font-semibold text-slate-700 dark:text-slate-300 font-mono">
+                          {formatInt(populacao.populacao_total)}
+                        </strong>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-full bg-sky-400 opacity-80"></span>
-                    <span>0 a 59 anos ({formatInt(populacao.populacao_total - populacao.populacao_60_mais)})</span>
+
+                  {/* Informação contextual sobre envelhecimento populacional */}
+                  <div className="lg:max-w-xs p-3.5 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed shadow-sm">
+                    <div className="font-bold text-slate-800 dark:text-white mb-1 flex items-center gap-1.5">
+                      <PieIcon className="w-4 h-4 text-teal-600 dark:text-emerald-400" />
+                      Índice de Envelhecimento Censitário
+                    </div>
+                    {populacao.proporcao_idosos && populacao.proporcao_idosos > 15 ? (
+                      <p>
+                        Este município apresenta proporção de idosos acima da média histórica nacional, exigindo atenção prioritária para protocolos comunitários de vigilância em calor extremo.
+                      </p>
+                    ) : (
+                      <p>
+                        Os dados do Censo 2022 mostram a distribuição da população que demanda medidas preventivas ativas em episódios de temperaturas anômalas.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Barra Segmentada de Proporção Complementar */}
+                <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
+                  <div className="flex justify-between items-center text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+                    <span>Composição Etária Global no Território</span>
+                    <span>{populacao.proporcao_idosos?.toFixed(1)}% são pessoas idosas (60+ anos)</span>
+                  </div>
+                  <div className="h-3 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex shadow-inner">
+                    <div
+                      className="h-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-500"
+                      style={{ width: `${Math.min(100, Math.max(0, populacao.proporcao_idosos || 0))}%` }}
+                      title={`População 60+: ${populacao.proporcao_idosos?.toFixed(2)}%`}
+                    />
+                    <div
+                      className="h-full bg-sky-400 dark:bg-sky-600 opacity-60"
+                      style={{ width: `${100 - Math.min(100, Math.max(0, populacao.proporcao_idosos || 0))}%` }}
+                      title="População abaixo de 60 anos"
+                    />
                   </div>
                 </div>
               </div>

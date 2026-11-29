@@ -122,7 +122,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
           <div className="metric-tile accent-emerald">
             <p className="metric-tile-title">Dias com Medição</p>
             <div className="metric-tile-val text-emerald-600 dark:text-emerald-400">
-              {temperaturas.serie_7_dias.filter((d) => !d.sem_medicao).length} / {temperaturas.serie_7_dias.length}
+              {temperaturas.serie_7_dias.filter((d) => !d.sem_medicao).length} de {temperaturas.serie_7_dias.length || 7} dias
             </div>
             <div className="metric-tile-detail">
               <Layers className="w-3.5 h-3.5 text-emerald-500" />
@@ -133,11 +133,21 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
           <div className="metric-tile accent-amber">
             <p className="metric-tile-title">Sequência Atual &gt; Limiar</p>
             <div className="metric-tile-val text-amber-600 dark:text-amber-400">
-              {temperaturas.alerta.maior_sequencia_acima}
-              <span className="text-sm font-semibold text-slate-500 ml-1">dias</span>
+              {temperaturas.alerta.validado && temperaturas.alerta.limite_temperatura_c !== null ? (
+                <>
+                  {temperaturas.alerta.maior_sequencia_acima}
+                  <span className="text-sm font-semibold text-slate-500 ml-1">dias</span>
+                </>
+              ) : (
+                <span className="text-lg font-bold">Indisponível</span>
+              )}
             </div>
             <div className="metric-tile-detail">
-              <span>Critério: {temperaturas.alerta.dias_consecutivos_regra} dias seguidos</span>
+              <span>
+                {temperaturas.alerta.validado && temperaturas.alerta.limite_temperatura_c !== null
+                  ? `Critério: ${temperaturas.alerta.dias_consecutivos_regra} dias seguidos`
+                  : 'Regra em validação científica'}
+              </span>
             </div>
           </div>
 
