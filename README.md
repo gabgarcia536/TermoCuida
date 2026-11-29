@@ -228,3 +228,9 @@ Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambient
 - Centers for Disease Control and Prevention (CDC). *Heat and Older Adults (Aged 65+)*. 2024. https://www.cdc.gov/extreme-heat/risk-factors/extreme-heat-and-older-adults-aged-65.html (consulta: 29 nov. 2026).
 - Centers for Disease Control and Prevention (CDC). *Heat and Medications – Guidance for Clinicians*. 2025. https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html (consulta: 29 nov. 2026).
 - Bouchama, A.; Knochel, J. P. — N Engl J Med, 346(25), 1978–1988. *Heat stroke*. 2002. https://pubmed.ncbi.nlm.nih.gov/12075060/ (consulta: 29 nov. 2026).
+
+## Material de entrega
+
+- [Roteiro de demonstração de até 5 minutos](docs/apresentacao.md)
+- [Checklist de validação e resultados HTTP](docs/validacao.md)
+- [Registro de prompts e contribuições da dupla](docs/prompts-e-contribuicoes.md)
