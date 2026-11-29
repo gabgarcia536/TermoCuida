@@ -1,20 +1,67 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import {
+  CheckSquare,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Heart
+} from 'lucide-react';
 
 const STORAGE_KEY = 'termocuida_checklist_v1';
 
-interface ChecklistItem {
+interface ItemChecklist {
   id: string;
-  texto: string;
+  categoria: string;
+  titulo: string;
+  descricao: string;
 }
 
-const ITENS_DIARIOS: ChecklistItem[] = [
-  { id: 'agua_manha', texto: 'Oferecer copos de água regularmente durante a manhã (respeitando eventual restrição médica).' },
-  { id: 'janelas_ventilacao', texto: 'Abrir janelas nos horários frescos e fechar cortinas durante o sol forte.' },
-  { id: 'roupas_leves', texto: 'Garantir roupas leves, claras e folgadas (preferencialmente de algodão).' },
-  { id: 'evitar_sol', texto: 'Evitar exposição direta ao sol e caminhadas entre 10h e 16h.' },
-  { id: 'agua_tarde', texto: 'Reforçar hidratação no período da tarde (água, água de coco ou frutas ricas em água).' },
-  { id: 'sinais_alerta', texto: 'Observar sinais de desidratação ou insolação (confusão, tontura, boca seca, urina escura).' },
-  { id: 'medicamentos', texto: 'Conferir se os medicamentos de uso contínuo estão em local fresco e ventilado.' },
+const ITENS_DIARIOS: ItemChecklist[] = [
+  {
+    id: 'agua_manha',
+    categoria: 'Hidratação',
+    titulo: 'Oferta hídrica da manhã (8h às 12h)',
+    descricao: 'Oferecer água fresca ativamente a cada 1h30, respeitando eventual restrição hídrica prescrita.',
+  },
+  {
+    id: 'ventilacao',
+    categoria: 'Ambiente',
+    titulo: 'Controle de ventilação e sombra',
+    descricao: 'Abrir janelas no início do dia para renovar o ar; fechar cortinas nas janelas onde o sol incide diretamente.',
+  },
+  {
+    id: 'vestuario',
+    categoria: 'Conforto',
+    titulo: 'Vestuário leve e transpirável',
+    descricao: 'Verificar se o idoso está com roupas de algodão largas, leves e de cores claras.',
+  },
+  {
+    id: 'evitar_sol',
+    categoria: 'Proteção Solar',
+    titulo: 'Isolamento térmico nos horários críticos (10h às 16h)',
+    descricao: 'Suspender passeios ou permanência ao ar livre nos horários de pico solar e radiação ultravioleta.',
+  },
+  {
+    id: 'agua_tarde',
+    categoria: 'Hidratação',
+    titulo: 'Oferta hídrica da tarde (13h às 18h)',
+    descricao: 'Oferecer água, água de coco ou frutas ricas em água (melancia, melão, laranja) no período vespertino.',
+  },
+  {
+    id: 'sinais_alerta',
+    categoria: 'Vigilância Clínica',
+    titulo: 'Inspeção de sinais de desidratação',
+    descricao: 'Checar coloração da urina, ressecamento labial, tontura e estado de consciência.',
+  },
+  {
+    id: 'medicamentos',
+    categoria: 'Segurança',
+    titulo: 'Armazenamento seguro de medicamentos',
+    descricao: 'Conferir se remédios de uso contínuo (anti-hipertensivos, insulina) estão abrigados do calor e sol.',
+  },
 ];
 
 function getTodayKey(): string {
@@ -25,7 +72,7 @@ function getTodayKey(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function CaregiverChecklist() {
+export const CaregiverChecklist: React.FC = () => {
   const hoje = getTodayKey();
   const [marcados, setMarcados] = useState<Record<string, boolean>>(() => {
     try {
@@ -36,7 +83,7 @@ export function CaregiverChecklist() {
         return parsed.itens;
       }
     } catch {
-      // Ignora erro de leitura no armazenamento local.
+      // Ignora erro de leitura local
     }
     return {};
   });
@@ -45,68 +92,155 @@ export function CaregiverChecklist() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ data: hoje, itens: marcados }));
     } catch {
-      // Ignora erro caso localStorage esteja bloqueado.
+      // Ignora erro caso armazenamento esteja bloqueado
     }
   }, [hoje, marcados]);
 
   const totalConcluidos = ITENS_DIARIOS.filter((item) => Boolean(marcados[item.id])).length;
+  const percentual = Math.round((totalConcluidos / ITENS_DIARIOS.length) * 100);
 
   const toggleItem = (id: string) => {
     setMarcados((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const limparDia = () => {
-    setMarcados({});
+    if (window.confirm('Deseja realmente desmarcar todas as tarefas do checklist de hoje?')) {
+      setMarcados({});
+    }
   };
 
   return (
-    <section aria-labelledby="titulo-tela-5">
-      <div className="card">
-        <h2 id="titulo-tela-5" className="card-title">
-          5. Modo cuidador — Checklist diário
-        </h2>
+    <div className="space-y-6">
+      {/* Aviso de Privacidade Rigoroso */}
+      <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-start gap-3.5">
+        <ShieldCheck className="w-5 h-5 text-emerald-700 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
+        <div className="text-sm text-emerald-950 dark:text-emerald-200 leading-relaxed">
+          <strong className="font-bold">Privacidade Absoluta (Armazenamento Local):</strong> Os itens marcados ficam gravados exclusivamente na memória deste navegador ({hoje}). Nenhuma informação sobre o cuidador ou o paciente é transmitida para a rede ou para o servidor.
+        </div>
+      </div>
 
-        <div className="banner banner-normal" role="note">
-          <div>
-            <strong>Privacidade garantida (armazenamento exclusivamente local):</strong>
-            <p style={{ margin: '0.2rem 0 0' }}>
-              As marcações ficam salvas apenas no navegador deste aparelho ({hoje}). Nenhum dado do cuidador ou da pessoa idosa é enviado ao servidor.
-            </p>
+      <div className="dash-card">
+        {/* Cabeçalho do Checklist com Barra de Progresso Interativa */}
+        <div className="pb-6 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <CheckSquare className="w-5 h-5 text-teal-600 dark:text-emerald-400" />
+                <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-emerald-400">
+                  Modo Cuidador & ILPIs
+                </span>
+              </div>
+              <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                Rotina Diária Preventiva para Dias Quentes
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <Calendar className="w-3.5 h-3.5" /> Data do Acompanhamento: <strong>{hoje}</strong>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="btn-ghost text-xs self-start sm:self-auto"
+              onClick={limparDia}
+              title="Reinicia as marcações do dia atual"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reiniciar Checklist
+            </button>
+          </div>
+
+          {/* Barra de Progresso com Indicador Percentual */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-center text-sm font-bold text-slate-700 dark:text-slate-200">
+              <span className="flex items-center gap-2">
+                <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
+                Progresso do Cuidado Hoje
+              </span>
+              <span className="text-teal-700 dark:text-emerald-400 font-mono text-base">
+                {totalConcluidos} de {ITENS_DIARIOS.length} concluídos ({percentual}%)
+              </span>
+            </div>
+
+            <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner">
+              <div
+                className={`h-full transition-all duration-300 rounded-full ${
+                  percentual === 100
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                    : 'bg-teal-600 dark:bg-emerald-500'
+                }`}
+                style={{ width: `${percentual}%` }}
+              />
+            </div>
+
+            {percentual === 100 && (
+              <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-bounce">
+                <Sparkles className="w-4 h-4 text-emerald-600" />
+                Excelente trabalho! Todos os cuidados preventivos de calor foram executados hoje.
+              </div>
+            )}
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
-          <p style={{ margin: 0, fontWeight: 600 }}>
-            Progresso de hoje: {totalConcluidos} de {ITENS_DIARIOS.length} cuidados verificados
-          </p>
-          <button type="button" className="btn btn-secondary" onClick={limparDia}>
-            Reiniciar checklist de hoje
-          </button>
-        </div>
-
-        <div>
+        {/* Lista de Tarefas com Design Interativo Moderno */}
+        <div className="pt-6 space-y-3">
           {ITENS_DIARIOS.map((item) => {
             const checked = Boolean(marcados[item.id]);
             return (
-              <label key={item.id} className="checklist-item">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => toggleItem(item.id)}
-                />
-                <span style={{ textDecoration: checked ? 'line-through' : 'none', color: checked ? 'var(--text-muted)' : 'var(--text-main)' }}>
-                  {item.texto}
-                </span>
+              <label
+                key={item.id}
+                className={`p-4 rounded-xl border flex items-start gap-4 cursor-pointer transition-all ${
+                  checked
+                    ? 'bg-slate-50 dark:bg-slate-900/40 border-emerald-300 dark:border-emerald-800/80 shadow-sm opacity-90'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-700 shadow-sm'
+                }`}
+              >
+                <div className="pt-0.5">
+                  <input
+                    type="checkbox"
+                    className="w-5 h-5 accent-teal-600 rounded cursor-pointer"
+                    checked={checked}
+                    onChange={() => toggleItem(item.id)}
+                  />
+                </div>
+
+                <div className="flex-1 select-none">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                      {item.categoria}
+                    </span>
+                    {checked && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3 h-3" /> Concluído
+                      </span>
+                    )}
+                  </div>
+
+                  <h3
+                    className={`text-base font-bold mt-1 ${
+                      checked
+                        ? 'line-through text-slate-400 dark:text-slate-500'
+                        : 'text-slate-800 dark:text-slate-100'
+                    }`}
+                  >
+                    {item.titulo}
+                  </h3>
+
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                    {item.descricao}
+                  </p>
+                </div>
               </label>
             );
           })}
         </div>
 
-        <div className="source-footer">
-          <strong>Base das orientações:</strong> Ministério da Saúde (cuidados preventivos para pessoas idosas) |{' '}
-          <strong>Armazenamento:</strong> Local no dispositivo (<code>localStorage</code>) | <strong>Data local:</strong> {hoje}
+        <div className="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+          <span>Armazenado no navegador (localStorage)</span>
+          <span className="flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5" /> Reinicia automaticamente a cada novo dia
+          </span>
         </div>
       </div>
-    </section>
+    </div>
   );
-}
+};

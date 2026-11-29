@@ -1,28 +1,64 @@
-import { useEffect, useState } from 'react';
-import { AboutData } from './components/AboutData';
-import { AnnualHistory } from './components/AnnualHistory';
-import { CaregiverChecklist } from './components/CaregiverChecklist';
-import { ElderlyPopulation } from './components/ElderlyPopulation';
-import { MonitoringPanel } from './components/MonitoringPanel';
+import React, { useEffect, useState } from 'react';
+import {
+  MapPin,
+  Thermometer,
+  Users,
+  HeartHandshake,
+  CheckSquare,
+  History,
+  FileText,
+  Menu,
+  X,
+  Moon,
+  Sun,
+  Type,
+  PhoneCall,
+  ShieldCheck
+} from 'lucide-react';
+
+import { TermoCuidaLogo } from './components/TermoCuidaLogo';
 import { MunicipalitySelector } from './components/MunicipalitySelector';
+import { MonitoringPanel } from './components/MonitoringPanel';
+import { ElderlyPopulation } from './components/ElderlyPopulation';
 import { PreventionGuide } from './components/PreventionGuide';
+import { CaregiverChecklist } from './components/CaregiverChecklist';
+import { AnnualHistory } from './components/AnnualHistory';
+import { AboutData } from './components/AboutData';
+
 import { getEstados, getMunicipios, getPainelMunicipio, getSobreDados } from './services/apiClient';
 import type { Estado, Municipio, PainelResponse, SobreResponse } from './types/api';
 
 type AbaId = 'municipio' | 'painel' | 'idosos' | 'cuidados' | 'cuidador' | 'historico' | 'sobre';
 
-const ABAS: Array<{ id: AbaId; label: string }> = [
-  { id: 'municipio', label: '1. Município' },
-  { id: 'painel', label: '2. Monitoramento' },
-  { id: 'idosos', label: '3. População idosa' },
-  { id: 'cuidados', label: '4. Cuidados' },
-  { id: 'cuidador', label: '5. Modo cuidador' },
-  { id: 'historico', label: '6. Histórico anual' },
-  { id: 'sobre', label: '7. Sobre os dados' },
+interface NavItemDef {
+  id: AbaId;
+  label: string;
+  badge?: string;
+  icon: React.ReactNode;
+}
+
+const NAVEGACAO: NavItemDef[] = [
+  { id: 'municipio', label: '1. Município', icon: <MapPin className="w-5 h-5 icon" /> },
+  { id: 'painel', label: '2. Monitoramento', icon: <Thermometer className="w-5 h-5 icon" /> },
+  { id: 'idosos', label: '3. População Idosa', icon: <Users className="w-5 h-5 icon" /> },
+  { id: 'cuidados', label: '4. Cuidados & Prevenção', icon: <HeartHandshake className="w-5 h-5 icon" /> },
+  { id: 'cuidador', label: '5. Modo Cuidador', icon: <CheckSquare className="w-5 h-5 icon" />, badge: 'Local' },
+  { id: 'historico', label: '6. Histórico Anual', icon: <History className="w-5 h-5 icon" /> },
+  { id: 'sobre', label: '7. Sobre os Dados', icon: <FileText className="w-5 h-5 icon" /> },
 ];
 
-export function App() {
+export const App: React.FC = () => {
   const [abaAtiva, setAbaAtiva] = useState<AbaId>('municipio');
+  const [sidebarAberta, setSidebarAberta] = useState(false);
+  const [sidebarRecolhida] = useState(false);
+
+  // Estados de Acessibilidade e Tema
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    return localStorage.getItem('termocuida_theme') === 'dark';
+  });
+  const [fontScale, setFontScale] = useState<'normal' | 'large' | 'xlarge'>('normal');
+
+  // Estados de Dados
   const [estados, setEstados] = useState<Estado[]>([]);
   const [ufSelecionada, setUfSelecionada] = useState('RJ');
   const [municipios, setMunicipios] = useState<Municipio[]>([]);
@@ -41,6 +77,25 @@ export function App() {
   const [sobre, setSobre] = useState<SobreResponse | null>(null);
   const [carregandoSobre, setCarregandoSobre] = useState(false);
 
+  // Controle de Modo Escuro no DOM
+  useEffect(() => {
+    if (isDark) {
+      document.body.classList.add('dark');
+      localStorage.setItem('termocuida_theme', 'dark');
+    } else {
+      document.body.classList.remove('dark');
+      localStorage.setItem('termocuida_theme', 'light');
+    }
+  }, [isDark]);
+
+  // Controle de Escala de Fonte no DOM
+  useEffect(() => {
+    document.body.classList.remove('font-large', 'font-xlarge');
+    if (fontScale === 'large') document.body.classList.add('font-large');
+    if (fontScale === 'xlarge') document.body.classList.add('font-xlarge');
+  }, [fontScale]);
+
+  // Carrega Estados e Dados Gerais Sobre
   useEffect(() => {
     let ativo = true;
     getEstados()
@@ -50,9 +105,7 @@ export function App() {
         }
       })
       .catch(() => {
-        if (ativo) {
-          setEstados([{ id: 33, sigla: 'RJ', nome: 'Rio de Janeiro' }]);
-        }
+        if (ativo) setEstados([{ id: 33, sigla: 'RJ', nome: 'Rio de Janeiro' }]);
       });
 
     setCarregandoSobre(true);
@@ -70,6 +123,7 @@ export function App() {
     };
   }, []);
 
+  // Carrega Municípios quando a UF altera
   useEffect(() => {
     let ativo = true;
     setCarregandoLista(true);
@@ -79,7 +133,7 @@ export function App() {
       .then((res) => {
         if (!ativo) return;
         if (!res.ok) {
-          setErroLista(res.erro || 'Não foi possível carregar os municípios desta UF.');
+          setErroLista(res.erro || 'Falha ao buscar municípios.');
           setMunicipios([]);
           return;
         }
@@ -111,6 +165,7 @@ export function App() {
     };
   }, [ufSelecionada]);
 
+  // Carrega Painel Consolidado do Município Selecionado
   useEffect(() => {
     if (!codigoSelecionado) return;
     let ativo = true;
@@ -122,7 +177,7 @@ export function App() {
         if (ativo) setPainel(res);
       })
       .catch((err: Error) => {
-        if (ativo) setErroPainel(err.message || 'Falha ao consultar dados do município.');
+        if (ativo) setErroPainel(err.message || 'Falha ao carregar indicadores do município.');
       })
       .finally(() => {
         if (ativo) setCarregandoPainel(false);
@@ -138,114 +193,216 @@ export function App() {
     setEstacaoOverride(undefined);
   };
 
+  const alternarFonte = () => {
+    setFontScale((prev) => {
+      if (prev === 'normal') return 'large';
+      if (prev === 'large') return 'xlarge';
+      return 'normal';
+    });
+  };
+
   return (
-    <>
+    <div className="app-layout">
+      {/* Skip Link Acessível WCAG */}
       <a href="#conteudo-principal" className="skip-link">
-        Ir para o conteúdo principal
+        Pular para o conteúdo principal (Alt + 1)
       </a>
 
-      <header className="app-header">
-        <div className="header-inner">
-          <div className="brand-row">
-            <div>
-              <h1 className="brand-title">TermoCuida</h1>
-              <p className="brand-subtitle">
-                Vigilância de calor extremo e estimativa da população idosa exposta (INMET + IBGE)
+      {/* Drawer Overlay para Telas Menores */}
+      <div
+        className={`mobile-overlay ${sidebarAberta ? 'active' : ''}`}
+        onClick={() => setSidebarAberta(false)}
+        aria-hidden="true"
+      />
+
+      {/* Sidebar de Navegação Moderna */}
+      <aside
+        className={`sidebar ${sidebarRecolhida ? 'collapsed' : ''} ${sidebarAberta ? 'mobile-open' : ''}`}
+        aria-label="Navegação Principal do Sistema"
+      >
+        <div className="sidebar-header">
+          {!sidebarRecolhida ? (
+            <TermoCuidaLogo size={36} textClassName="text-white" />
+          ) : (
+            <TermoCuidaLogo size={36} showText={false} />
+          )}
+          <button
+            type="button"
+            className="md:hidden text-slate-400 hover:text-white p-1"
+            onClick={() => setSidebarAberta(false)}
+            aria-label="Fechar menu lateral"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <nav className="sidebar-nav" role="tablist">
+          {NAVEGACAO.map((item) => {
+            const ativo = abaAtiva === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={ativo}
+                className={`nav-item ${ativo ? 'active' : ''}`}
+                onClick={() => {
+                  setAbaAtiva(item.id);
+                  setSidebarAberta(false);
+                }}
+                title={item.label}
+              >
+                {item.icon}
+                {!sidebarRecolhida && <span>{item.label}</span>}
+                {!sidebarRecolhida && item.badge && (
+                  <span className="nav-badge bg-teal-500/20 text-teal-300 border border-teal-500/40">
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Rodapé da Sidebar */}
+        <div className="sidebar-footer">
+          {!sidebarRecolhida && (
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-slate-400">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <span className="font-semibold text-slate-300">Vigilância em Saúde</span>
+              </div>
+              <p className="text-[11px] text-slate-500 leading-tight">
+                Dados oficiais INMET & IBGE Censo 2022
               </p>
             </div>
+          )}
+        </div>
+      </aside>
+
+      {/* Área Central de Conteúdo */}
+      <div className="content-area">
+        {/* Header Superior Fixo e Sofisticado */}
+        <header className="top-header">
+          <div className="header-left">
+            <button
+              type="button"
+              className="action-btn md:hidden"
+              onClick={() => setSidebarAberta(true)}
+              aria-label="Abrir menu de navegação"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
             {painel?.municipio && (
-              <div className="active-place-pill" aria-label="Município ativo">
-                {painel.municipio.nome} ({painel.municipio.uf})
-                {painel.estacao ? ` • Estação ${painel.estacao.codigo_estacao}` : ''}
+              <div className="current-status-chip">
+                <span className="pulse-dot" />
+                <span className="truncate max-w-[220px] sm:max-w-none">
+                  {painel.municipio.nome} ({painel.municipio.uf})
+                  {painel.estacao ? ` • Estação ${painel.estacao.codigo_estacao}` : ''}
+                </span>
               </div>
             )}
           </div>
 
-          <nav aria-label="Telas do sistema">
-            <div className="nav-tabs" role="tablist">
-              {ABAS.map((aba) => (
-                <button
-                  key={aba.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={abaAtiva === aba.id}
-                  className="nav-tab"
-                  onClick={() => setAbaAtiva(aba.id)}
-                >
-                  {aba.label}
-                </button>
-              ))}
-            </div>
-          </nav>
-        </div>
-      </header>
+          <div className="header-right">
+            {/* Botão de Ampliação de Texto (Acessibilidade) */}
+            <button
+              type="button"
+              className="action-btn"
+              onClick={alternarFonte}
+              title={`Tamanho da fonte: ${fontScale} (Clique para ampliar/reduzir)`}
+              aria-label="Ajustar tamanho da fonte para leitura confortável"
+            >
+              <Type className="w-4 h-4" />
+            </button>
 
-      <main id="conteudo-principal" className="main-container">
-        {erroPainel && (
-          <div className="banner banner-vermelho" role="alert">
-            <span>{erroPainel}</span>
+            {/* Alternância de Modo Claro / Escuro */}
+            <button
+              type="button"
+              className="action-btn"
+              onClick={() => setIsDark((prev) => !prev)}
+              title={isDark ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+              aria-label={isDark ? 'Ativar modo claro' : 'Ativar modo escuro'}
+            >
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
           </div>
-        )}
+        </header>
 
-        {abaAtiva === 'municipio' && (
-          <MunicipalitySelector
-            estados={estados}
-            ufSelecionada={ufSelecionada}
-            onChangeUf={setUfSelecionada}
-            municipios={municipios}
-            municipioAtual={painel?.municipio ?? null}
-            estacaoAtual={painel?.estacao ?? null}
-            estacaoAutomatica={painel?.estacao_automatica ?? null}
-            estacoesProximas={painel?.estacoes_proximas ?? []}
-            onSelectMunicipio={handleSelectMunicipio}
-            onSelectEstacaoProxima={(cod) => setEstacaoOverride(cod)}
-            carregandoLista={carregandoLista}
-            erroLista={erroLista}
-            fonteLista={fonteLista}
-            dataReferenciaLista={dataRefLista}
-            avisoOfflineLista={avisoOfflineLista}
-          />
-        )}
+        {/* Painel Central das Telas */}
+        <main id="conteudo-principal" className="dashboard-main">
+          {erroPainel && (
+            <div className="alert-callout vermelho" role="alert">
+              <span>{erroPainel}</span>
+            </div>
+          )}
 
-        {abaAtiva === 'painel' && (
-          <MonitoringPanel
-            municipio={painel?.municipio ?? null}
-            estacao={painel?.estacao ?? null}
-            temperaturas={painel?.temperaturas ?? null}
-            estacoesProximas={painel?.estacoes_proximas ?? []}
-            onSelectEstacaoProxima={(cod) => setEstacaoOverride(cod)}
-            carregando={carregandoPainel}
-          />
-        )}
+          {abaAtiva === 'municipio' && (
+            <MunicipalitySelector
+              estados={estados}
+              ufSelecionada={ufSelecionada}
+              onChangeUf={setUfSelecionada}
+              municipios={municipios}
+              municipioAtual={painel?.municipio ?? null}
+              estacaoAtual={painel?.estacao ?? null}
+              estacaoAutomatica={painel?.estacao_automatica ?? null}
+              estacoesProximas={painel?.estacoes_proximas ?? []}
+              onSelectMunicipio={handleSelectMunicipio}
+              onSelectEstacaoProxima={(cod) => setEstacaoOverride(cod)}
+              carregandoLista={carregandoLista}
+              erroLista={erroLista}
+              fonteLista={fonteLista}
+              dataReferenciaLista={dataRefLista}
+              avisoOfflineLista={avisoOfflineLista}
+            />
+          )}
 
-        {abaAtiva === 'idosos' && (
-          <ElderlyPopulation
-            municipio={painel?.municipio ?? null}
-            populacao={painel?.populacao ?? null}
-            carregando={carregandoPainel}
-          />
-        )}
+          {abaAtiva === 'painel' && (
+            <MonitoringPanel
+              municipio={painel?.municipio ?? null}
+              estacao={painel?.estacao ?? null}
+              temperaturas={painel?.temperaturas ?? null}
+              estacoesProximas={painel?.estacoes_proximas ?? []}
+              onSelectEstacaoProxima={(cod) => setEstacaoOverride(cod)}
+              carregando={carregandoPainel}
+            />
+          )}
 
-        {abaAtiva === 'cuidados' && <PreventionGuide />}
+          {abaAtiva === 'idosos' && (
+            <ElderlyPopulation
+              municipio={painel?.municipio ?? null}
+              populacao={painel?.populacao ?? null}
+              carregando={carregandoPainel}
+            />
+          )}
 
-        {abaAtiva === 'cuidador' && <CaregiverChecklist />}
+          {abaAtiva === 'cuidados' && <PreventionGuide />}
 
-        {abaAtiva === 'historico' && (
-          <AnnualHistory
-            municipio={painel?.municipio ?? null}
-            estacao={painel?.estacao ?? null}
-            historico={painel?.historico_anual ?? null}
-            carregando={carregandoPainel}
-          />
-        )}
+          {abaAtiva === 'cuidador' && <CaregiverChecklist />}
 
-        {abaAtiva === 'sobre' && <AboutData sobre={sobre} carregando={carregandoSobre} />}
-      </main>
+          {abaAtiva === 'historico' && (
+            <AnnualHistory
+              municipio={painel?.municipio ?? null}
+              estacao={painel?.estacao ?? null}
+              historico={painel?.historico_anual ?? null}
+              carregando={carregandoPainel}
+            />
+          )}
 
-      <footer className="fixed-emergency-footer">
-        Informativo. Não substitui atendimento de saúde. Emergência: SAMU 192.
+          {abaAtiva === 'sobre' && <AboutData sobre={sobre} carregando={carregandoSobre} />}
+        </main>
+      </div>
+
+      {/* Rodapé Fixo Obrigatório: Emergência SAMU 192 */}
+      <footer className="samu-footer" role="contentinfo">
+        <span>Informativo de Vigilância Climática. Não substitui atendimento médico.</span>
+        <span className="samu-badge">
+          <PhoneCall className="w-3.5 h-3.5" /> Emergência: SAMU 192
+        </span>
       </footer>
-    </>
+    </div>
   );
-}
+};
+
 export default App;

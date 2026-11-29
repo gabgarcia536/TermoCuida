@@ -1,53 +1,62 @@
+import React from 'react';
+import { AlertOctagon, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import type { AlertaCalor } from '../types/api';
 
 interface AlertBannerProps {
   alerta: AlertaCalor;
+  className?: string;
 }
 
-function AlertIcon({ nivel }: { nivel: AlertaCalor['nivel'] }) {
-  if (nivel === 'vermelho') {
-    return (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2.2" />
-        <path d="M12 7v6M12 16.5h.01" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (nivel === 'laranja' || nivel === 'amarelo') {
-    return (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 3L2.5 20h19L12 3z" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-        <path d="M12 10v4.5M12 17.5h.01" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (nivel === 'normal') {
-    return (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2.1" />
-        <path d="M8 12.5l2.5 2.5L16.5 9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2.1" />
-      <path d="M12 10.5v6M12 7.5h.01" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
-}
+export const AlertBanner: React.FC<AlertBannerProps> = ({ alerta, className = '' }) => {
+  const getIcon = () => {
+    switch (alerta.nivel) {
+      case 'vermelho':
+        return <AlertOctagon className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0" />;
+      case 'laranja':
+        return <AlertTriangle className="w-6 h-6 text-orange-600 dark:text-orange-400 flex-shrink-0" />;
+      case 'amarelo':
+        return <AlertTriangle className="w-6 h-6 text-yellow-600 dark:text-yellow-400 flex-shrink-0" />;
+      case 'normal':
+        return <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />;
+      case 'indisponivel':
+      default:
+        return <Info className="w-6 h-6 text-slate-500 dark:text-slate-400 flex-shrink-0" />;
+    }
+  };
 
-export function AlertBanner({ alerta }: AlertBannerProps) {
-  const bannerClass = `banner banner-${alerta.nivel}`;
+  const getStyleClass = () => {
+    switch (alerta.nivel) {
+      case 'vermelho':
+        return 'alert-callout vermelho';
+      case 'laranja':
+        return 'alert-callout laranja';
+      case 'amarelo':
+        return 'alert-callout amarelo';
+      case 'normal':
+        return 'alert-callout normal';
+      case 'indisponivel':
+      default:
+        return 'alert-callout indisponivel';
+    }
+  };
+
   return (
-    <div className={bannerClass} role="status" aria-live="polite">
-      <div style={{ flexShrink: 0, marginTop: '2px' }}>
-        <AlertIcon nivel={alerta.nivel} />
-      </div>
-      <div>
-        <strong>{alerta.titulo}</strong>
-        <p style={{ margin: '0.25rem 0 0', fontSize: '0.93rem' }}>{alerta.descricao}</p>
+    <div className={`${getStyleClass()} ${className}`} role="status" aria-live="polite">
+      <div className="mt-0.5">{getIcon()}</div>
+      <div className="flex-1">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="font-bold tracking-tight text-base">{alerta.titulo}</span>
+          <span className="text-xs uppercase font-extrabold px-2 py-0.5 rounded-full border border-current opacity-80">
+            Nível: {alerta.nivel.toUpperCase()}
+          </span>
+        </div>
+        <p className="mt-1 text-sm leading-relaxed opacity-90">{alerta.descricao}</p>
+        {alerta.limite_temperatura_c && (
+          <p className="mt-2 text-xs font-semibold">
+            Critério: {alerta.dias_consecutivos_regra} dias consecutivos acima de {alerta.limite_temperatura_c}°C
+          </p>
+        )}
       </div>
     </div>
   );
-}
+};

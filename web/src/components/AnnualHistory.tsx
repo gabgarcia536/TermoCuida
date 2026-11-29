@@ -1,3 +1,13 @@
+import React from 'react';
+import {
+  History,
+  AlertTriangle,
+  HelpCircle,
+  Calendar,
+  Flame,
+  CheckCircle2,
+  AlertCircle
+} from 'lucide-react';
 import type { Estacao, HistoricoAnualResponse, Municipio } from '../types/api';
 
 interface AnnualHistoryProps {
@@ -7,107 +17,190 @@ interface AnnualHistoryProps {
   carregando: boolean;
 }
 
-export function AnnualHistory({ municipio, estacao, historico, carregando }: AnnualHistoryProps) {
+export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
+  municipio,
+  estacao,
+  historico,
+  carregando,
+}) => {
   if (carregando) {
     return (
-      <section className="card" aria-busy="true">
-        <p>Carregando histórico anual armazenado...</p>
-      </section>
+      <div className="space-y-6" aria-busy="true">
+        <div className="h-28 skeleton rounded-xl" />
+        <div className="h-64 skeleton rounded-xl" />
+      </div>
     );
   }
 
   if (!municipio || !historico) {
     return (
-      <section className="card">
-        <h2 className="card-title">6. Histórico anual (desafio extra)</h2>
-        <p className="muted">Selecione um município para consultar o histórico armazenado da estação associada.</p>
-      </section>
+      <div className="dash-card text-center py-12 text-slate-400">
+        <History className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
+        <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300">
+          Nenhuma Estação Selecionada
+        </h3>
+        <p className="text-sm max-w-md mx-auto mt-1">
+          Selecione uma localidade na primeira aba para carregar o histórico meteorológico anual gravado no banco de dados.
+        </p>
+      </div>
     );
   }
 
   return (
-    <section aria-labelledby="titulo-tela-6">
+    <div className="space-y-6">
       {historico.aviso_offline && (
-        <div className="banner banner-offline" role="status">
-          <strong>Modo offline:</strong>
-          <span>{historico.aviso_offline}</span>
+        <div className="alert-callout offline" role="status">
+          <HelpCircle className="w-5 h-5 flex-shrink-0" />
+          <div className="text-sm">
+            <strong className="font-bold">Modo Offline:</strong> {historico.aviso_offline}
+          </div>
         </div>
       )}
 
-      <div className="card">
-        <h2 id="titulo-tela-6" className="card-title">
-          6. Histórico anual — {municipio.nome} ({municipio.uf})
-        </h2>
-        {estacao && (
-          <p className="muted" style={{ marginTop: 0 }}>
-            Estação consultada: <strong>{estacao.codigo_estacao} — {estacao.nome}</strong>
-          </p>
-        )}
+      <div className="dash-card">
+        <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 mb-6 border-b border-slate-100 dark:border-slate-800 gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <History className="w-4 h-4 text-teal-600 dark:text-emerald-400" />
+              <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-emerald-400">
+                Série Histórica Anual (Desafio Extra)
+              </span>
+            </div>
+            <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+              {municipio.nome} — {municipio.uf}
+            </h2>
+            {estacao && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Estação Monitorada: <strong>{estacao.codigo_estacao} — {estacao.nome}</strong>
+              </p>
+            )}
+          </div>
+
+          <div className="bg-slate-50 dark:bg-slate-900 px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            Armazenamento Persistente
+          </div>
+        </div>
 
         {!historico.disponivel || historico.anos.length === 0 ? (
-          <div className="banner banner-neutral" role="status">
-            <span>{historico.erro || 'Nenhum registro histórico armazenado para esta estação.'}</span>
+          <div className="alert-callout indisponivel" role="status">
+            <div>
+              <strong className="font-bold">Sem Histórico de Longo Prazo Armazenado</strong>
+              <p className="text-sm mt-1">
+                {historico.erro || 'Não há registros diários consolidados no banco de dados para a estação selecionada.'}
+              </p>
+            </div>
           </div>
         ) : (
-          <>
+          <div className="space-y-6">
+            {/* Aviso Obrigatório de Histórico Incompleto */}
             {historico.anos.some((a) => a.historico_incompleto) && (
-              <div className="banner banner-amarelo" role="status">
-                <div>
-                  <strong>Histórico anual incompleto:</strong>
-                  <p style={{ margin: '0.2rem 0 0' }}>
-                    Os dados armazenados cobrem apenas parte do ano civil. A contagem abaixo reflete exclusivamente os dias efetivamente registrados.
+              <div className="alert-callout amarelo" role="note">
+                <AlertTriangle className="w-5 h-5 flex-shrink-0 text-amber-600" />
+                <div className="text-sm">
+                  <strong className="font-bold">Cobertura Temporal Parcial (Aviso Obrigatório):</strong>
+                  <p className="mt-0.5 leading-relaxed">
+                    A amostra meteorológica oficial contém apenas registros de uma semana específica de monitoramento (7 dias em 2026). A contagem reflete estritamente os dias registrados, sem estimativas inventadas para os demais meses do ano.
                   </p>
                 </div>
               </div>
             )}
 
             {!historico.alerta_validado && (
-              <div className="banner banner-neutral" role="note">
-                <span>
-                  A contagem de dias de calor extremo está marcada como indisponível enquanto o limite em <code>config/alerta.json</code> não for validado.
-                </span>
+              <div className="alert-callout indisponivel" role="note">
+                <AlertCircle className="w-5 h-5 flex-shrink-0 text-slate-500" />
+                <div className="text-sm">
+                  <strong className="font-bold">Contagem de Dias de Calor Extremo Bloqueada:</strong> O limiar térmico ainda não foi validado com embasamento oficial do INMET em <code>config/alerta.json</code>.
+                </div>
               </div>
             )}
 
-            <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Ano</th>
-                    <th scope="col">Dias registrados</th>
-                    <th scope="col">Cobertura temporal</th>
-                    <th scope="col">Período coberto</th>
-                    <th scope="col">Dias de calor extremo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {historico.anos.map((item) => (
-                    <tr key={item.ano}>
-                      <td><strong>{item.ano}</strong></td>
-                      <td>{item.dias_registrados} / {item.dias_no_ano}</td>
-                      <td>
-                        {item.cobertura_percentual.toFixed(2).replace('.', ',')}%{' '}
-                        {item.historico_incompleto ? '(incompleto)' : '(completo)'}
-                      </td>
-                      <td>{item.data_inicial} a {item.data_final}</td>
-                      <td>
-                        {item.dias_calor_extremo !== null
-                          ? `${item.dias_calor_extremo} dia(s) (> ${item.limite_utilizado_c} °C)`
-                          : 'Indisponível (limite não validado)'}
-                      </td>
+            {/* Tabela de Séries Anuais com Barras Visuais de Cobertura */}
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+              <div className="p-3 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Resumo Consolidado por Ano Civil
+                </span>
+                <span className="text-xs text-slate-500 font-medium">Cobertura auditada</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm" aria-label="Histórico de dias de calor por ano">
+                  <thead className="bg-slate-50 dark:bg-slate-900 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                    <tr>
+                      <th className="px-4 py-3">Ano</th>
+                      <th className="px-4 py-3">Dias Registrados</th>
+                      <th className="px-4 py-3">Cobertura Temporal</th>
+                      <th className="px-4 py-3">Período Disponível</th>
+                      <th className="px-4 py-3">Dias de Calor Extremo</th>
+                      <th className="px-4 py-3">Status dos Dados</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-slate-900/60">
+                    {historico.anos.map((item) => (
+                      <tr key={item.ano} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                        <td className="px-4 py-3 font-extrabold text-slate-900 dark:text-white font-mono text-base">
+                          {item.ano}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-200 font-mono">
+                          {item.dias_registrados} / {item.dias_no_ano} dias
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-24 bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                              <div
+                                className="bg-teal-600 dark:bg-emerald-500 h-full rounded-full"
+                                style={{ width: `${Math.max(2, item.cobertura_percentual)}%` }}
+                              />
+                            </div>
+                            <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-400">
+                              {item.cobertura_percentual.toFixed(2).replace('.', ',')}%
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                          {item.data_inicial} a {item.data_final}
+                        </td>
+                        <td className="px-4 py-3">
+                          {item.dias_calor_extremo !== null ? (
+                            <span className="inline-flex items-center gap-1 font-bold text-red-600 dark:text-red-400">
+                              <Flame className="w-4 h-4" />
+                              {item.dias_calor_extremo} dias (&gt; {item.limite_utilizado_c}°C)
+                            </span>
+                          ) : (
+                            <span className="text-xs text-slate-400 italic">
+                              Indisponível (limite não validado)
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {item.historico_incompleto ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                              <AlertTriangle className="w-3 h-3" /> Incompleto
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                              <CheckCircle2 className="w-3 h-3" /> Ano Completo
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </>
+          </div>
         )}
 
-        <div className="source-footer">
-          <strong>Fonte:</strong> {historico.fonte || 'Banco PostgreSQL/Supabase e amostra INMET'} |{' '}
-          <strong>Última data armazenada:</strong> {historico.data_referencia || '2026-11-28'}
+        <div className="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
+          <div>
+            <strong>Fonte da Série:</strong> {historico.fonte || 'Banco de Dados Supabase (tabela temperaturas)'} |{' '}
+            <strong>Última Referência:</strong> {historico.data_referencia || '2026-11-28'}
+          </div>
+          <span className="flex items-center gap-1">
+            <Calendar className="w-3.5 h-3.5" /> Metodologia: dias calendários UTC consolidados
+          </span>
         </div>
       </div>
-    </section>
+    </div>
   );
-}
+};

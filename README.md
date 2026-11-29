@@ -104,7 +104,25 @@ O banco segue exatamente o schema definido em [termocuida_banco_sql/estrutura.sq
 
 ---
 
-## 5. Instalação, Variáveis de Ambiente e Execução
+## 5. Design System e Identidade Visual (Reformulação UI/UX)
+
+A interface foi completamente reformulada com padrão profissional de produto de vigilância em saúde:
+
+- **Logomarca vetorial em SVG:** Combina o escudo de proteção em saúde, termômetro com gradiente térmico dinâmico e ondas de conforto térmico.
+- **Paleta de cores sofisticada:**
+  - Verde-petróleo primário (`#0F766E`) e verde-esmeralda (`#10B981`) para saúde e acolhimento institucional.
+  - Azul profundo (`#0F172A`) e superfícies neutras (`#F8FAFC` no claro / `#090E17` e `#111827` no escuro).
+  - Indicadores semafóricos (amarelo, laranja, vermelho) sempre acompanhados de ícones SVG da biblioteca **Lucide React** e textos descritivos acessíveis (contraste WCAG AA).
+- **Estrutura de Dashboard:**
+  - Sidebar fixa e recolhível com rotas identificadas e chips de status.
+  - Top header com status do município em tempo real, alternância de tema claro/escuro e botão de escalonamento de fonte para acessibilidade de leitura.
+  - Cards com cantos arredondados, sombras suaves, microinterações e skeleton loaders.
+  - Gráfico SVG reformulado com espaçamento estendido no eixo Y (`padLeft = 65px`), eliminando qualquer sobreposição entre rótulos de escala e marcadores de dados.
+  - Rodapé fixo de emergência com destaque para o **SAMU 192**.
+
+---
+
+## 6. Instalação, Variáveis de Ambiente e Execução
 
 ### Pré-requisitos
 - Node.js LTS (`>= 20`, validado em `v26.13.1`) e `npm` (`11.20.0`).
