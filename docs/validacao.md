@@ -1,6 +1,12 @@
 # Checklist de validação para entrega
 
-## Verificação da versão pública de 29/11/2026
+## Cobertura nacional em 29/11/2026
+
+A conferência no PostgreSQL identificou 27 UFs com medições, 5.571 municípios cadastrados e 5.570 municípios com população do Censo 2022. Boa Esperança do Norte (MT) foi criada depois do Censo e aparece com população indisponível. O teste do acervo desliga os serviços externos e verifica uma série observada para cada UF.
+
+Em Roraima, a estação A135 de Boa Vista consta em pane no catálogo consultado. O último dia disponível no acervo dessa estação é 31/12/2024. Para reproduzir a consulta, selecione RR, escolha Boa Vista e confira o período no monitoramento. Nas UFs com leituras recentes, confira a data e a hora informadas no painel.
+
+## Verificação anterior à integração nacional em 29/11/2026
 
 O painel respondeu HTTP 200 nos três municípios abaixo. A configuração publicada tinha margem mensal de 5 °C e duração de três dias. A rota de saúde confirmou a conexão com o PostgreSQL. A contagem direta no banco confirmou 136.139 registros diários reais, incluindo 136.132 do acervo anual, em 562 estações.
 

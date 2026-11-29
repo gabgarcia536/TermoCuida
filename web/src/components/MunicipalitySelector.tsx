@@ -253,8 +253,8 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 mb-2">
                         <Navigation className="w-3 h-3" />
                         {estacaoAutomatica?.codigo_estacao === estacaoAtual.codigo_estacao
-                          ? 'Estação Oficial Mais Próxima'
-                          : 'Estação Vinculada Manualmente'}
+                          ? 'Estação de referência da UF'
+                          : 'Estação alternativa da UF'}
                       </div>
                       <h4 className="text-xl font-extrabold text-teal-950 dark:text-emerald-300 tracking-tight">
                         {estacaoAtual.codigo_estacao} — {estacaoAtual.nome}
@@ -269,9 +269,9 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
                       <div className="text-2xl font-black text-teal-700 dark:text-emerald-400">
                         {estacaoAtual.distancia_km.toFixed(1)} <span className="text-sm font-semibold">km</span>
                       </div>
-                      <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5 flex items-center justify-end gap-1">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        {estacaoAtual.situacao || 'Operante'}
+                      <div className="text-[11px] text-slate-700 dark:text-slate-200 font-bold mt-0.5 flex items-center justify-end gap-1">
+                        <span aria-hidden="true" className={estacaoAtual.situacao === 'Operante' ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500'} />
+                        {estacaoAtual.situacao || 'Situação não informada'}
                       </div>
                     </div>
                   </div>

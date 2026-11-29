@@ -10,11 +10,11 @@ Sugestão de divisão entre os dois integrantes; ajustem conforme as contribuiç
 
 ## 0:40–1:25 — Integrante 1: município e arquitetura
 [Abra Município; escolha RJ e pesquise Nilópolis.]
-“O servidor associa o município à estação meteorológica operante mais próxima pelo cálculo de Haversine, usando coordenadas do IBGE. Em Nilópolis, a estação associada é A621, Vila Militar, a aproximadamente 4,8 km. O front-end é React e TypeScript; o servidor Node.js consulta as fontes e o PostgreSQL no Supabase. O código está no GitHub e a hospedagem na Vercel. O banco tem quatro tabelas relacionadas: estações, municípios, temperaturas e população idosa.”
+“O servidor associa o município a uma estação da mesma UF pela distância geográfica. Se não houver uma estação operante, o sistema procura uma estação com medições guardadas. Em Nilópolis, a estação associada é A621, Vila Militar, a aproximadamente 4,8 km. O front-end é React e TypeScript; o servidor Node.js consulta as fontes e o PostgreSQL no Supabase. O código está no GitHub e a hospedagem na Vercel. O banco tem quatro tabelas relacionadas: estações, municípios, temperaturas e população idosa.”
 
 ## 1:25–2:30 — Integrante 1: monitoramento
 [Abra Monitoramento e mostre o gráfico e o aviso do Plano B.]
-“O gráfico tenta mostrar os últimos sete dias. Em 29 de novembro, a estação de Nilópolis tinha medições entre 23 e 27 dentro da semana e duas datas sem leitura. A referência convencional mais próxima é Alto da Boa Vista, a 17,8 km da automática. A normal de novembro é 26,8 °C. Com a margem de 5 °C, o limite é 31,8 °C. As máximas dos dias 23, 24 e 25 ficaram acima dele. Esse é o indicador acadêmico da semana observada. Se toda a semana estiver vazia, o painel identifica explicitamente o último período do acervo.”
+“O gráfico mostra sete dias e informa o período de cada consulta. Confira na tela a data da última leitura e quais dias têm temperatura máxima. Em Nilópolis, a referência de novembro usada pela estação A621 é 26,8 °C. Com a margem de 5 °C, o limite é 31,8 °C. O painel procura três dias seguidos acima do limite. Uma data sem máxima interrompe a sequência. Para demonstrar o plano B, selecione Boa Vista, em Roraima. Confira como o painel identifica a estação em pane e o período histórico guardado.”
 
 ## 2:30–3:15 — Integrante 2: população
 [Abra População Idosa.]
