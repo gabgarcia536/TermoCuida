@@ -3,7 +3,7 @@ import { getSupabaseClient } from '../db/supabaseClient.js';
 import { MemoryTtlCache, ONE_HOUR_MS } from '../utils/cache.js';
 import { fetchJsonWithStatus } from '../utils/httpClient.js';
 import { evaluateHeatAlert, loadAlertaConfig } from './alertaService.js';
-import { formatOfflineNotice, loadOfflineTemperaturasSample } from './fallbackService.js';
+import { formatOfflineNotice, loadOfflineTemperaturasSample, loadOfflineTemperaturasNacionais } from './fallbackService.js';
 
 const temperaturasCache = new MemoryTtlCache(ONE_HOUR_MS);
 
@@ -141,6 +141,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
   referenceDate = new Date().toISOString().slice(0, 10),
   forceOffline = false,
   alertaConfigPath = env.alertaConfigPath,
+  nationalSampleLoader = loadOfflineTemperaturasNacionais,
 } = {}) {
   const code = String(codigoEstacao || '').trim().toUpperCase();
   if (!code) {
@@ -260,6 +261,29 @@ export async function getTemperaturasEstacao(codigoEstacao, {
     return payload;
   }
 
+  // Plano B nacional: registros históricos da estação solicitada, nunca de outra.
+  const nationalRows = (await nationalSampleLoader(code)).filter(row => row.codigo_estacao === code && row.data_referencia <= fim && Number.isFinite(row.temperatura_maxima)).sort((a,b) => a.data_referencia.localeCompare(b.data_referencia));
+  if (nationalRows.length > 0) {
+    const latest = nationalRows[nationalRows.length - 1];
+    const serie = buildSevenDaySeries(nationalRows, latest.data_referencia, 7);
+    if (supabase) {
+      // Não sobrescrever registros mais completos já presentes no banco.
+      const { error } = await supabase.from('temperaturas').upsert(nationalRows, { onConflict: 'codigo_estacao,data_referencia', ignoreDuplicates: true });
+      if (error) console.warn('Não foi possível persistir a amostra histórica nacional:', error.code);
+    }
+    const payload = {
+      ok: true, disponivel: true, codigo_estacao: code,
+      janela_solicitada: { inicio, fim },
+      periodo_exibido: { inicio: serie[0].data_referencia, fim: latest.data_referencia },
+      serie_7_dias: serie, alerta: evaluateHeatAlert(serie, alertaConfig, code),
+      fonte: latest.fonte, data_referencia: latest.data_referencia,
+      modo_offline: true, aviso_offline: formatOfflineNotice(latest.data_referencia),
+      detalhe_inmet_http: statusInmet,
+    };
+    cache.set(cacheKey, payload);
+    return payload;
+  }
+
   const unavailablePayload = {
     ok: true,
     disponivel: false,
@@ -370,6 +394,11 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
       fonte = 'data/temperaturas_inmet.json';
       modoOffline = true;
     }
+  }
+
+  if (rows.length === 0) {
+    rows = (await nationalSampleLoader(code)).filter(row => row.codigo_estacao === code).sort((a,b) => a.data_referencia.localeCompare(b.data_referencia));
+    if (rows.length > 0) { fonte = rows[0].fonte; modoOffline = true; }
   }
 
   if (rows.length === 0) {

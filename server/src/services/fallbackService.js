@@ -76,3 +76,15 @@ export async function loadOfflinePopulacaoSample(dataDir = env.dataDir) {
 export async function loadOfflineTemperaturasSample(dataDir = env.dataDir) {
   return readLocalJson('temperaturas_inmet.json', dataDir);
 }
+
+/** Acervo nacional opcional, gerado a partir dos CSVs oficiais do INMET. */
+export async function loadOfflineTemperaturasNacionais(codigoEstacao, dataDir = env.dataDir) {
+  let archive;
+  try { archive = await readLocalJson('temperaturas_nacionais_inmet.json', dataDir); }
+  catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+  const code = String(codigoEstacao || '').toUpperCase();
+  if (!/^[A-Z]\\d{3}$/.test(code) || !Array.isArray(archive.estacoes?.[code])) return [];
+  return archive.estacoes[code].filter(row => /^\\d{4}-\\d{2}-\\d{2}$/.test(row.data_referencia) && typeof row.temperatura_maxima === 'number' && Number.isFinite(row.temperatura_maxima)).map(row => ({
+    ...row, codigo_estacao: code, fonte: archive.fonte, data_coleta: archive.data_coleta, is_teste: false,
+  }));
+}

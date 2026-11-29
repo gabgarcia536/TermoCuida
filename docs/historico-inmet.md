@@ -18,3 +18,7 @@ Status: aguardando arquivos oficiais; nenhum registro anual adicional foi import
 6. Se obtidos os arquivos suficientes, aplicar a cada dia o limite do seu mês (referência mensal + 5 °C), contabilizando apenas sequências de pelo menos três dias consecutivos e interrompendo por lacunas. Registrar cobertura, período-base, método, fonte oficial dos dados e a diferença entre indicador acadêmico e aviso oficial. Manter o limite regional de novembro até que a referência local seja efetivamente calculada e revisada.
 
 O histórico anual é desafio extra. A versão atual permanece com a amostra real de 21–27/11/2026; a contagem anual de calor extremo continua indisponível. Não se declara ano completo com lacunas, nem se usa a referência de novembro nos demais meses.
+
+## Plano B nacional
+
+O script `scripts/importar-inmet.py` processa o ZIP anual oficial de todas as estações, não só A621. O workflow `.github/workflows/importar-inmet.yml` tenta baixar e gerar `data/temperaturas_nacionais_inmet.json`, com a última janela histórica disponível de cada estação. A tentativa de 29/11/2026 falhou no download (curl 56, conexão encerrada pelo servidor); nenhuma medição adicional foi publicada. O arquivo pode ser gerado localmente com `python scripts/importar-inmet.py caminho/2026.zip --ano 2026`. O backend lê as amostras por código, preserva datas e mantém o indicador indisponível onde não há referência local. Este arquivo contém janelas históricas, não um histórico anual completo nem os últimos sete dias em tempo real.

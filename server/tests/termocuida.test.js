@@ -128,6 +128,7 @@ test('6. Falha das APIs aciona Plano B com aviso offline e sem substituir munic�
     fetchFn: failingFetch,
     supabase: null,
     cache: new MemoryTtlCache(),
+    nationalSampleLoader: async () => [],
   });
   assert.equal(tempSemDados.disponivel, false);
   assert.equal(tempSemDados.modo_offline, true);
@@ -232,4 +233,19 @@ test('9. Histórico anual consulta todas as páginas do banco, sem truncar acima
   assert.equal(result.anos.reduce((sum, year) => sum + year.dias_registrados,0),1100);
   assert.equal(result.anos.find(y => y.ano === 2020).dias_no_ano,366);
   assert.equal(result.anos.find(y => y.ano === 2020).historico_incompleto,false);
+});
+
+
+test('10. Plano B nacional usa somente a estação solicitada e mantém a data histórica', async () => {
+  const synthetic = [{codigo_estacao:'A324',data_referencia:'2026-09-30',temperatura_maxima:36,temperatura_minima:21,umidade_media:40,registros_validos:24,fonte:'TESTE',data_coleta:'2026-11-29'}];
+  const options = {fetchFn:async()=>({ok:false,status:204}),supabase:null,cache:new MemoryTtlCache(),referenceDate:'2026-11-29',nationalSampleLoader:async()=>synthetic};
+  const result = await getTemperaturasEstacao('A324',options);
+  assert.equal(result.disponivel,true);
+  assert.equal(result.codigo_estacao,'A324');
+  assert.equal(result.data_referencia,'2026-09-30');
+  assert.equal(result.serie_7_dias.length,7);
+  assert.equal(result.serie_7_dias.filter(d=>!d.sem_medicao).length,1);
+  assert.equal(result.alerta.nivel,'indisponivel');
+  const other = await getTemperaturasEstacao('A999',options);
+  assert.equal(other.disponivel,false);
 });
