@@ -34,7 +34,7 @@ export const PreventionGuide: React.FC<{ onOpenReferences: () => void }> = ({ on
   return (
     <div className="space-y-6">
       {/* Banner de Emergência em Destaque no Topo */}
-      <div className="p-5 rounded-xl bg-red-600 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-5 rounded-xl bg-red-800 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm flex-shrink-0">
             <ShieldAlert className="w-8 h-8 text-white" />

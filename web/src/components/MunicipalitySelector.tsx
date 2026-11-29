@@ -218,7 +218,7 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
                   Estação Meteorológica (INMET)
                 </h3>
                 <p className="card-subtitle">
-                  Estações da UF ordenadas pela distância ao município
+                  Estações mais próximas e alternativa do acervo estadual
                 </p>
               </div>
             </div>
@@ -253,11 +253,11 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 mb-2">
                         <Navigation className="w-3 h-3" />
                         {estacaoAutomatica?.codigo_estacao === estacaoAtual.codigo_estacao
-                          ? 'Estação de referência da UF'
-                          : 'Estação alternativa da UF'}
+                          ? 'Estação de referência'
+                          : 'Estação alternativa'}
                       </div>
                       <h4 className="text-xl font-extrabold text-teal-950 dark:text-emerald-300 tracking-tight">
-                        {estacaoAtual.codigo_estacao} — {estacaoAtual.nome}
+                        {estacaoAtual.codigo_estacao} — {estacaoAtual.nome} ({estacaoAtual.uf})
                       </h4>
                       <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                         Rede: <strong>{estacaoAtual.entidade || 'INMET'}</strong> • Tipo: <strong>{estacaoAtual.tipo || 'Automática'}</strong>
@@ -281,7 +281,7 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
                 {estacoesProximas.length > 1 && (
                   <div className="space-y-2 pt-2">
                     <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                      Estações disponíveis na UF:
+                      Estações disponíveis
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {estacoesProximas.map((st) => {
@@ -298,7 +298,7 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
                             onClick={() => onSelectEstacaoProxima(st.codigo_estacao)}
                           >
                             <span className="truncate mr-2">
-                              {st.codigo_estacao} — {st.nome}
+                              {st.codigo_estacao} — {st.nome} ({st.uf})
                             </span>
                             <span className="font-mono flex-shrink-0">
                               {st.distancia_km.toFixed(1)} km

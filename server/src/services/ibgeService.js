@@ -205,7 +205,7 @@ export async function getMunicipioComEstacao(codigoIbge, {
 
   const estacoesRes = await estacoesPromise;
   const estacoesUf = estacoesRes.estacoes.filter(e => e.uf === municipio.uf);
-  const proximas = findNearestOperatingStations(municipio.latitude, municipio.longitude, estacoesUf, 3);
+  const proximas = findNearestOperatingStations(municipio.latitude, municipio.longitude, estacoesRes.estacoes, 3);
   const comHistorico = await codigosComHistorico();
   const [arquivo] = rankStations(municipio.latitude, municipio.longitude,
     estacoesUf.filter(e => comHistorico.has(e.codigo_estacao)), 1);

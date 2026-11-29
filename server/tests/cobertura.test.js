@@ -33,3 +33,13 @@ test('O CSV secundário exige código, hora e observações numéricas da estaç
   assert.equal(r.TEM_INS,32.1);
   assert.equal(r.UMD_INS,null);
 });
+
+test('Varre-Sai usa a estação de Alegre (ES) e mantém a opção de acervo do RJ', async () => {
+  const local = await getMunicipioComEstacao(3306156, { forceOffline: true, supabase: null });
+  assert.equal(local.municipio.uf, 'RJ');
+  assert.equal(local.estacao.codigo_estacao, 'A617');
+  assert.equal(local.estacao.uf, 'ES');
+  assert.equal(local.estacao.distancia_km, 38.80);
+  assert.equal(local.estacao_arquivo.uf, 'RJ');
+  assert.ok(local.estacoes_proximas.some(s => s.codigo_estacao === local.estacao_arquivo.codigo_estacao));
+});

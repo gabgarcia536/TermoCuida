@@ -236,7 +236,7 @@ export const TemperatureChart: React.FC<TemperatureChartProps> = ({ serie, limit
                       cx={x}
                       cy={yFor(day.temperatura_maxima!)}
                       r="5.5"
-                      fill="#EA580C"
+                      fill="#C2410C"
                       stroke="#FFFFFF"
                       strokeWidth="2"
                       filter="url(#pointShadow)"
@@ -247,7 +247,7 @@ export const TemperatureChart: React.FC<TemperatureChartProps> = ({ serie, limit
                       width="44"
                       height="17"
                       rx="4"
-                      fill="#EA580C"
+                      fill="#C2410C"
                     />
                     <text
                       x={x}

@@ -11,7 +11,7 @@ Sistema web informativo de vigilância em saúde climática para monitoramento d
 Episódios de calor extremo aumentam o risco de desidratação, descompensação cardiovascular e insolação em pessoas idosas, que possuem menor percepção fisiológica de sede e termorregulação reduzida.
 
 O **TermoCuida** tem como objetivo:
-1. Associar automaticamente qualquer município brasileiro selecionado à estação operante mais próxima do INMET dentro da UF; usar histórico identificado quando faltarem leituras.
+1. Associar automaticamente qualquer município brasileiro selecionado à estação operante mais próxima do INMET em todo o Brasil e identificar o histórico usado quando faltarem leituras.
 2. Monitorar a temperatura máxima dos últimos sete dias, destacando lacunas de medição sem preenchê-las com zero.
 3. Apresentar a população residente com 60 anos ou mais (Censo Demográfico 2022) potencialmente exposta.
 4. Disponibilizar orientações preventivas verificadas em fontes de saúde pública e um checklist diário para cuidadores salvo exclusivamente no aparelho do usuário.
@@ -112,7 +112,7 @@ A interface foi completamente reformulada com padrão profissional de produto de
 - **Paleta de cores sofisticada:**
   - Verde-petróleo primário (`#0F766E`) e verde-esmeralda (`#10B981`) para saúde e acolhimento institucional.
   - Azul profundo (`#0F172A`) e superfícies neutras (`#F8FAFC` no claro / `#090E17` e `#111827` no escuro).
-  - Indicadores semafóricos (amarelo, laranja, vermelho) sempre acompanhados de ícones SVG da biblioteca **Lucide React** e textos descritivos acessíveis (contraste WCAG AA).
+  - Indicadores semafóricos (amarelo, laranja, vermelho) sempre acompanhados de ícones SVG da biblioteca **Lucide React** e textos descritivos.
 - **Estrutura de Dashboard:**
   - Sidebar fixa e recolhível com rotas identificadas e chips de status.
   - Top header com status do município em tempo real, alternância de tema claro/escuro e botão de escalonamento de fonte para acessibilidade de leitura.
@@ -171,7 +171,7 @@ O seletor guarda as 27 UFs e 5.571 municípios do IBGE em `data/brasil_ibge.json
 
 O servidor consulta a rota oficial de medições; quando ela não entrega máximas da semana, verifica o CSV horário público de observações do INMET republicado pela [Agência Sertão](https://agenciasertao.com/tempo/estacao-a621/). Exemplo de transporte nível C: [CSV da A621](https://agenciasertao.com/tempo/stations-api.php?path=csv%2Fautomaticas%2FA621.csv). O código do cabeçalho precisa coincidir com a estação consultada. O painel mostra temperatura instantânea, umidade quando disponível, horário UTC e as máximas diárias. O cache no servidor é de uma hora. Leituras dependem da frequência de transmissão; a data exibida é da observação.
 
-Quando faltam dados, o painel usa registros guardados da própria UF e identifica a estação, a distância, o período e as lacunas. A estação mais próxima é calculada **dentro da UF selecionada**. Uma escolha manual de estação é respeitada. Para Roraima, a A135 consta em pane no catálogo de 29/11/2026. Preservamos 365 dias observados em 2024 na [cópia do CSV do INMET](https://github.com/juliababa/TCC/blob/8630adee81d4a8b9ab6344358e991d6d7c8438f8/data/INMET_database/2024/INMET_N_RR_A135_BOA%20VISTA_01-01-2024_A_31-12-2024.CSV). Um dia sem máxima permanece ausente. A data de coleta dos arquivos locais é 29/11/2026. O arquivo adicional `data/semana_capitais_inmet.json` guarda uma semana de observações recentes de estações de 26 UFs.
+O servidor procura a estação operante mais próxima em todo o Brasil, inclusive além das divisas estaduais. Quando faltam leituras recentes, consulta o acervo da estação. Se também faltar essa série, recorre ao acervo da UF do município. O painel identifica a estação, a distância, o período e as lacunas. Uma escolha manual de estação é respeitada. Para Roraima, a A135 consta em pane no catálogo de 29/11/2026. Preservamos 365 dias observados em 2024 na [cópia do CSV do INMET](https://github.com/juliababa/TCC/blob/8630adee81d4a8b9ab6344358e991d6d7c8438f8/data/INMET_database/2024/INMET_N_RR_A135_BOA%20VISTA_01-01-2024_A_31-12-2024.CSV). Um dia sem máxima permanece ausente. A data de coleta dos arquivos locais é 29/11/2026. O arquivo adicional `data/semana_capitais_inmet.json` guarda uma semana de observações recentes de estações de 26 UFs.
 
 ## 7. Funcionamento do Plano B (Modo Offline)
 
@@ -214,8 +214,8 @@ Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambient
 - PostgreSQL/Supabase foi escolhido por persistência entre deploys e instâncias serverless, integridade relacional (PK/FK) e acesso por credencial exclusiva do servidor. Scripts: [estrutura](termocuida_banco_sql/estrutura.sql) e [carga real](termocuida_banco_sql/carga_real.sql).
 - Níveis conforme o enunciado: A = REST sem cadastro, B = acesso com credencial, C = arquivos públicos/exportação. A rota autenticada do INMET ainda não foi validada com credencial ativa. A planilha de normais é nível C. Fontes bibliográficas não são APIs.
 - O catálogo `data/amostra.json` registra URLs, coleta, escopo e arquivos reais. Exemplos adicionais de respostas preservadas, em trechos: municípios RJ (UF 33): `[{"id":3300100,"nome":"Angra dos Reis",…}]` em `data/municipios_ibge.json`; malhas RJ (UF 33, intrarregiao=municipio): `[{"id":"3300100","centroide":{"longitude":-44.3856,"latitude":-22.9364},…}]` em `data/malhas_rj_ibge.json`; metadados agregado 9514: `{"id":9514,"nome":"População residente, por sexo, idade e forma de declaração da idade",…}` em `data/metadados_ibge.json`. As reticências indicam campos omitidos. A resposta observada da rota pública de temperatura foi HTTP 204, sem corpo; a amostra A621 foi exportada do portal para 21–27/11/2026 UTC, não dessa rota. A lista de estados está preservada em `data/brasil_ibge.json`.
-- Revisão de interface: linguagem simples, foco visível, menu móvel com breakpoint consistente, alternativa em tabela, checklist apenas local. A conformidade WCAG AA integral ainda exige auditoria prática em navegador.
-- Os estudantes devem complementar o README com os prompts efetivamente utilizados por cada integrante e suas contribuições reais; não se deve atribuir autoria fictícia.
+- Revisão de interface: linguagem simples, foco visível, menu móvel com breakpoint consistente, alternativa em tabela, checklist apenas local. Os resultados da verificação automática de contraste, por tema e por tela, constam no [registro de validação](docs/validacao.md).
+- Os prompts utilizados na revisão, os resultados e os commits correspondentes estão no [registro de contribuições](docs/prompts-e-contribuicoes.md).
 
 ### Referências de saúde revisadas
 
@@ -229,7 +229,6 @@ Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambient
 
 ## Material de entrega
 
-- [Roteiro de demonstração de até 5 minutos](docs/apresentacao.md)
 - [Checklist de validação e resultados HTTP](docs/validacao.md)
 - [Registro de prompts e contribuições da dupla](docs/prompts-e-contribuicoes.md)
 

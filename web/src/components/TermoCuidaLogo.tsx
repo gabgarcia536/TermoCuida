@@ -74,13 +74,13 @@ export const TermoCuidaLogo: React.FC<LogoProps> = ({
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5">
             <span className={`text-xl font-extrabold tracking-tight text-slate-900 dark:text-white ${textClassName}`}>
-              Termo<span className="text-teal-600 dark:text-emerald-400">Cuida</span>
+              Termo<span className="text-teal-300 dark:text-emerald-400">Cuida</span>
             </span>
             <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300 border border-teal-200 dark:border-teal-700">
               Vigilância
             </span>
           </div>
-          <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold tracking-wide">
+          <span className="text-xs text-slate-300 font-semibold tracking-wide">
             Calor Extremo & Saúde Idosa
           </span>
         </div>

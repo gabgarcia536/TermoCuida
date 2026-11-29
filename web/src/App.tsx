@@ -280,7 +280,7 @@ export const App: React.FC = () => {
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 <span className="font-semibold text-slate-300">Vigilância em Saúde</span>
               </div>
-              <p className="text-[11px] text-slate-500 leading-tight">
+              <p className="text-[11px] text-slate-300 leading-tight">
                 Dados oficiais INMET & IBGE Censo 2022
               </p>
             </div>

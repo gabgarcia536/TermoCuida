@@ -1,10 +1,16 @@
 # Checklist de validação para entrega
 
+## Revisão de contraste e de municípios na divisa
+
+Em 29/11/2026, a verificação com axe-core 4.10.3 no Chromium percorreu as sete telas com Nilópolis selecionado, primeiro no tema claro e depois no escuro. Após as correções, as 14 verificações passaram sem violações automáticas com as regras WCAG 2.0/2.1 A e AA. O resultado se refere aos estados de tela examinados.
+
+Com o catálogo guardado, o teste de Varre-Sai (RJ) identificou a A617, em Alegre (ES), a 38,80 km do centroide municipal. O seletor manteve uma opção do acervo fluminense. Os 19 testes do servidor passaram, incluindo a disponibilidade de séries guardadas nas 27 UFs.
+
 ## Cobertura nacional em 29/11/2026
 
 A conferência no PostgreSQL identificou 27 UFs com medições, 5.571 municípios cadastrados e 5.570 municípios com população do Censo 2022. Boa Esperança do Norte (MT) foi criada depois do Censo e aparece com população indisponível. O teste do acervo desliga os serviços externos e verifica uma série observada para cada UF.
 
-Em Roraima, a estação A135 de Boa Vista consta em pane no catálogo consultado. O último dia disponível no acervo dessa estação é 31/12/2024. Para reproduzir a consulta, selecione RR, escolha Boa Vista e confira o período no monitoramento. Nas UFs com leituras recentes, confira a data e a hora informadas no painel.
+Em Roraima, a estação A135 de Boa Vista consta em pane no catálogo consultado. O último dia disponível no acervo dessa estação é 31/12/2024. Para reproduzir a consulta, selecione RR, escolha Boa Vista, selecione a estação A135 entre as alternativas e confira o período no monitoramento. Nas UFs com leituras recentes, confira a data e a hora informadas no painel.
 
 ## Verificação anterior à integração nacional em 29/11/2026
 

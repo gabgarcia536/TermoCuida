@@ -588,7 +588,13 @@ body.dark .skeleton {
 body.dark :focus-visible { outline-color: #5EEAD4 !important; }
 body.dark .text-slate-500, body.dark .text-slate-400 { color: #A8B8CC; }
 body.dark .metric-tile-title { color: #A8B8CC; }
+/* As cores secundárias precisam continuar legíveis em cartões claros e fundos tingidos. */
+body:not(.dark) .content-area :is(.text-slate-400, .text-slate-500) { color: #475569; }
+body:not(.dark) .content-area .text-teal-600 { color: #0f766e; }
+body:not(.dark) .content-area .text-orange-600 { color: #c2410c; }
+body:not(.dark) .content-area .text-sky-600 { color: #0369a1; }
 .nav-item.active { background: #0F766E; }
+.nav-item.active .nav-badge { background: #115e59; color: #ffffff; }
 @media (max-width: 900px) {
   .sidebar { visibility: hidden; }
   .sidebar.mobile-open { visibility: visible; }

@@ -1,19 +1,18 @@
-# Registro de prompts e participação da dupla
+# Prompts e contribuições no TermoCuida
 
-## Solicitações efetivamente registradas nesta conversa de revisão (ChatGPT)
+## Revisões solicitadas no ChatGPT
 
-- “base bibliografica nn deveria estar no 7 sobre dados?” — reorganização da bibliografia entre as telas.
-- “consegue fazer isso?” — implementação da reorganização.
-- “certo, agora verifique se está de acordo com o que o professor pediu” — auditoria da especificação acadêmica.
-- “conserte” — revisão dos problemas encontrados.
+| Prompt enviado | Problema encontrado e resultado | Evidência no GitHub |
+|---|---|---|
+| “base bibliografica nn deveria estar no 7 sobre dados?”; “consegue fazer isso?” | As referências estavam distribuídas entre telas. A bibliografia passou para “Sobre os dados”, com acesso pela aba de cuidados. | [Alteração na interface](https://github.com/gabgarcia536/TermoCuida/commit/6b11830) |
+| “certo, agora verifique se está de acordo com o que o professor pediu”; “conserte” | A revisão do alerta identificou a necessidade de justificar a referência térmica e explicitar as lacunas. O indicador passou a usar uma normal mensal do INMET e a informar a cobertura do histórico. | [Regra do alerta e testes](https://github.com/gabgarcia536/TermoCuida/commit/4895071) |
+| “mas tinha q ser funcional, pegar dados em tempo real ou guardados para todos os estados do brasil” | O acervo de 2026 tinha medições de 26 UFs. A inclusão das observações de Boa Vista de 2024 completou a cobertura. O painel passou a identificar a data das séries guardadas e a consultar observações horárias por estação. | [Ampliação da cobertura](https://github.com/gabgarcia536/TermoCuida/commit/46894ce) |
+| “verifique se o site está de acordo com tudo o que é pedido para o trabalho” | O teste de contraste identificou textos de difícil leitura. A comparação das estações em Varre-Sai revelou que a busca excluía a estação mais próxima por estar no Espírito Santo. | [Teste de Varre-Sai](../server/tests/cobertura.test.js) e [validação da interface](validacao.md) |
 
-As solicitações curtas acima foram interpretadas no contexto da conversa. Elas não substituem o prompt original do MVP no Antigravity.
+## Desenvolvimento inicial
 
-## A completar pelos estudantes com informações reais
-Copiem os prompts originais do Antigravity/AI Studio e outros prompts usados; indiquem o que funcionou, o que a IA errou e o que foi corrigido. Não atribuam prompts ou commits a quem não os fez.
+O registro de execução do projeto contém a criação da API, das telas e dos testes, além das verificações de compilação e das consultas locais. A sequência também pode ser conferida nos commits de [estrutura e amostras](https://github.com/gabgarcia536/TermoCuida/commit/73f8322), [servidor](https://github.com/gabgarcia536/TermoCuida/commit/d377bed), [interface](https://github.com/gabgarcia536/TermoCuida/commit/e611a1f) e [testes e README](https://github.com/gabgarcia536/TermoCuida/commit/ad6f8b3). A transcrição dos prompts originais dessa etapa ainda depende dos registros dos integrantes.
 
-| Data | Integrante | Ferramenta | Prompt original | Resultado / correção | Commit ou evidência |
-|---|---|---|---|---|---|
-| | | | | | |
+## Participação individual
 
-Cada integrante deve executar uma contribuição real (por exemplo, teste de interface, correção de acessibilidade ou revisão de documentação), registrar o resultado e fazer seu próprio commit. Não é necessário criar commits artificiais ou alterar autoria anterior.
+O histórico público da branch principal registra os commits de desenvolvimento sob a conta [gabgarcia536](https://github.com/gabgarcia536). A identificação dos dois integrantes e a divisão das tarefas dependem de confirmação da dupla. Os commits vinculados acima documentam a evolução do projeto.
