@@ -9,7 +9,7 @@ import { getEstacoes } from '../src/services/estacaoService.js';
 import { loadOfflineEstacoes, loadOfflineMunicipiosRj, loadOfflinePopulacaoSample } from '../src/services/fallbackService.js';
 import { getMunicipiosByUf } from '../src/services/ibgeService.js';
 import { calculateElderlyProportion, getPopulacaoIdosa, parseIbgeElderlyResponse } from '../src/services/populacaoService.js';
-import { buildSevenDaySeries, getTemperaturasEstacao } from '../src/services/temperaturaService.js';
+import { buildSevenDaySeries, getTemperaturasEstacao, getHistoricoAnualEstacao } from '../src/services/temperaturaService.js';
 import { MemoryTtlCache } from '../src/utils/cache.js';
 import { findNearestOperatingStation, haversineDistanceKm } from '../src/utils/geo.js';
 
@@ -213,4 +213,23 @@ test('8. Referência regional da demonstração fica restrita à estação A621 
   assert.equal(evaluateHeatAlert(serie, config, 'A324').nivel, 'indisponivel');
   assert.equal(evaluateHeatAlert([], config, 'A621').nivel, 'indisponivel');
   assert.equal(evaluateHeatAlert([{data_referencia:'2026-12-01',temperatura_maxima:40}], config, 'A621').nivel, 'indisponivel');
+});
+
+
+test('9. Histórico anual consulta todas as páginas do banco, sem truncar acima de 1000 dias', async () => {
+  // Dados sintéticos apenas para teste unitário; não são publicados como medições reais.
+  const source = Array.from({length: 1100}, (_, i) => {
+    const date = new Date(Date.UTC(2020, 0, i + 1)).toISOString().slice(0, 10);
+    return {data_referencia:date, temperatura_maxima:30, fonte:'TESTE'};
+  });
+  const calls = [];
+  const builder = {
+    select() { return this; }, eq() { return this; }, order() { return this; },
+    async range(start, end) { calls.push([start,end]); return {data:source.slice(start,end+1),error:null}; }
+  };
+  const result = await getHistoricoAnualEstacao('A621', {supabase:{from(){return builder;}}});
+  assert.deepEqual(calls, [[0,499],[500,999],[1000,1499]]);
+  assert.equal(result.anos.reduce((sum, year) => sum + year.dias_registrados,0),1100);
+  assert.equal(result.anos.find(y => y.ano === 2020).dias_no_ano,366);
+  assert.equal(result.anos.find(y => y.ano === 2020).historico_incompleto,false);
 });

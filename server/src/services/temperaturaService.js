@@ -333,15 +333,28 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
   let modoOffline = false;
 
   if (supabase) {
-    const { data, error } = await supabase
-      .from('temperaturas')
-      .select('*')
-      .eq('codigo_estacao', code)
-      .eq('is_teste', false)
-      .order('data_referencia', { ascending: true });
-    if (!error && Array.isArray(data) && data.length > 0) {
-      rows = data;
-      fonte = data[0].fonte || 'Supabase (tabela temperaturas)';
+    // O PostgREST limita o tamanho de cada resposta. Paginar evita truncar
+    // silenciosamente séries históricas com mais de mil dias.
+    const pageSize = 500;
+    const allRows = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await supabase
+        .from('temperaturas')
+        .select('*')
+        .eq('codigo_estacao', code)
+        .eq('is_teste', false)
+        .order('data_referencia', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (error || !Array.isArray(data)) {
+        allRows.length = 0;
+        break;
+      }
+      allRows.push(...data);
+      if (data.length < pageSize) break;
+    }
+    if (allRows.length > 0) {
+      rows = allRows;
+      fonte = [...new Set(allRows.map(row => row.fonte).filter(Boolean))].join(' | ') || 'Supabase (tabela temperaturas)';
     }
   }
 

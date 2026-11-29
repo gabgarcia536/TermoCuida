@@ -234,3 +234,5 @@ Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambient
 - [Roteiro de demonstração de até 5 minutos](docs/apresentacao.md)
 - [Checklist de validação e resultados HTTP](docs/validacao.md)
 - [Registro de prompts e contribuições da dupla](docs/prompts-e-contribuicoes.md)
+
+- [Procedimento para ampliar o histórico e calcular uma referência local](docs/historico-inmet.md) (aguardando arquivos oficiais).

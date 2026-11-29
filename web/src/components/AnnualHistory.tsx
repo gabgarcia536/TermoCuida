@@ -99,7 +99,7 @@ export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
                 <div className="text-sm">
                   <strong className="font-bold">Cobertura Temporal Parcial (Aviso Obrigatório):</strong>
                   <p className="mt-0.5 leading-relaxed">
-                    A amostra meteorológica oficial contém apenas registros de uma semana específica de monitoramento (7 dias em 2026). A contagem reflete estritamente os dias registrados, sem estimativas inventadas para os demais meses do ano.
+                    O histórico contém somente os dias com medições disponíveis. Os anos incompletos não são extrapolados e os dias ausentes não são considerados dias sem calor extremo.
                   </p>
                 </div>
               </div>
