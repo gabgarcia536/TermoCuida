@@ -33,8 +33,9 @@ export function findNearestOperatingStations(latitude, longitude, stations, limi
   const ranked = [];
   for (const station of stations || []) {
     const isOperating = String(station?.situacao || '').trim().toLowerCase() === 'operante';
-    const stLat = Number(station?.latitude);
-    const stLon = Number(station?.longitude);
+    if (station?.latitude == null || station?.longitude == null || station.latitude === '' || station.longitude === '') continue;
+    const stLat = Number(station.latitude);
+    const stLon = Number(station.longitude);
     if (!isOperating || !Number.isFinite(stLat) || !Number.isFinite(stLon)) {
       continue;
     }
