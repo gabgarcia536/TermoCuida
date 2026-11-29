@@ -84,7 +84,11 @@ export async function loadOfflineTemperaturasNacionais(codigoEstacao, dataDir = 
   catch (error) { if (error.code === 'ENOENT') return []; throw error; }
   const code = String(codigoEstacao || '').toUpperCase();
   if (!/^[A-Z]\\d{3}$/.test(code) || !Array.isArray(archive.estacoes?.[code])) return [];
-  return archive.estacoes[code].filter(row => /^\\d{4}-\\d{2}-\\d{2}$/.test(row.data_referencia) && typeof row.temperatura_maxima === 'number' && Number.isFinite(row.temperatura_maxima)).map(row => ({
+  const records = archive.estacoes[code].map(row => Array.isArray(row) && archive.formato === 'termocuida-diario-v1' ? ({
+    data_referencia: row[0], temperatura_maxima: row[1], temperatura_minima: row[2],
+    umidade_media: row[3], registros_validos: row[4], fuso_horario: 'UTC',
+  }) : row);
+  return records.filter(row => /^\\d{4}-\\d{2}-\\d{2}$/.test(row.data_referencia) && typeof row.temperatura_maxima === 'number' && Number.isFinite(row.temperatura_maxima)).map(row => ({
     ...row, codigo_estacao: code, fonte: archive.fonte, data_coleta: archive.data_coleta, is_teste: false,
   }));
 }

@@ -268,7 +268,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
     const serie = buildSevenDaySeries(nationalRows, latest.data_referencia, 7);
     if (supabase) {
       // Não sobrescrever registros mais completos já presentes no banco.
-      const { error } = await supabase.from('temperaturas').upsert(nationalRows, { onConflict: 'codigo_estacao,data_referencia', ignoreDuplicates: true });
+      const { error } = await supabase.from('temperaturas').upsert(nationalRows.filter(row => row.data_referencia >= serie[0].data_referencia), { onConflict: 'codigo_estacao,data_referencia', ignoreDuplicates: true });
       if (error) console.warn('Não foi possível persistir a amostra histórica nacional:', error.code);
     }
     const payload = {
@@ -383,24 +383,32 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
     }
   }
 
-  if (rows.length === 0) {
+  {
     const sample = await loadOfflineTemperaturasSample();
     if (sample?.estacao?.codigo === code) {
-      rows = aggregateHourlyInmetRecords(
+      const localRows = aggregateHourlyInmetRecords(
         sample.registros,
         code,
         sample.url_fonte || 'data/temperaturas_inmet.json',
         sample.data_coleta
       );
+      const existing = new Map(rows.map(row => [row.data_referencia,row]));
+      for (const row of localRows) if (!existing.has(row.data_referencia) || existing.get(row.data_referencia).temperatura_maxima == null) existing.set(row.data_referencia,row);
+      rows = [...existing.values()];
       fonte = 'data/temperaturas_inmet.json';
       modoOffline = true;
     }
   }
 
-  if (rows.length === 0) {
-    rows = (await nationalSampleLoader(code)).filter(row => row.codigo_estacao === code).sort((a,b) => a.data_referencia.localeCompare(b.data_referencia));
-    if (rows.length > 0) { fonte = rows[0].fonte; modoOffline = true; }
+  const archiveRows = (await nationalSampleLoader(code)).filter(row => row.codigo_estacao === code && Number.isFinite(row.temperatura_maxima));
+  if (archiveRows.length > 0) {
+    const merged = new Map(rows.map(row => [row.data_referencia, row]));
+    for (const row of archiveRows) if (!merged.has(row.data_referencia) || merged.get(row.data_referencia).temperatura_maxima == null) merged.set(row.data_referencia, row);
+    rows = [...merged.values()];
+    modoOffline = true;
   }
+  rows.sort((a,b) => a.data_referencia.localeCompare(b.data_referencia));
+  if (rows.length > 0) fonte = [...new Set(rows.map(row => row.fonte).filter(Boolean))].join(' | ') || fonte;
 
   if (rows.length === 0) {
     return {

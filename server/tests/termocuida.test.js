@@ -6,7 +6,7 @@ import test from 'node:test';
 
 import { evaluateHeatAlert } from '../src/services/alertaService.js';
 import { getEstacoes } from '../src/services/estacaoService.js';
-import { loadOfflineEstacoes, loadOfflineMunicipiosRj, loadOfflinePopulacaoSample } from '../src/services/fallbackService.js';
+import { loadOfflineEstacoes, loadOfflineMunicipiosRj, loadOfflinePopulacaoSample, loadOfflineTemperaturasNacionais } from '../src/services/fallbackService.js';
 import { getMunicipiosByUf } from '../src/services/ibgeService.js';
 import { calculateElderlyProportion, getPopulacaoIdosa, parseIbgeElderlyResponse } from '../src/services/populacaoService.js';
 import { buildSevenDaySeries, getTemperaturasEstacao, getHistoricoAnualEstacao } from '../src/services/temperaturaService.js';
@@ -228,7 +228,7 @@ test('9. Histórico anual consulta todas as páginas do banco, sem truncar acima
     select() { return this; }, eq() { return this; }, order() { return this; },
     async range(start, end) { calls.push([start,end]); return {data:source.slice(start,end+1),error:null}; }
   };
-  const result = await getHistoricoAnualEstacao('A621', {supabase:{from(){return builder;}}});
+  const result = await getHistoricoAnualEstacao('A999', {supabase:{from(){return builder;}}, nationalSampleLoader:async()=>[]});
   assert.deepEqual(calls, [[0,499],[500,999],[1000,1499]]);
   assert.equal(result.anos.reduce((sum, year) => sum + year.dias_registrados,0),1100);
   assert.equal(result.anos.find(y => y.ano === 2020).dias_no_ano,366);
@@ -255,4 +255,28 @@ test('11. Histórico sem registros retorna indisponível, sem exceção', async 
   const result = await getHistoricoAnualEstacao('A999',{supabase:null,nationalSampleLoader:async()=>[]});
   assert.equal(result.disponivel,false);
   assert.deepEqual(result.anos,[]);
+});
+
+
+test('12. Histórico combina arquivo nacional e banco sem duplicar datas', async () => {
+  const rows = [{codigo_estacao:'A324',data_referencia:'2026-10-31',temperatura_maxima:35,fonte:'BANCO'}];
+  const archive = [{codigo_estacao:'A324',data_referencia:'2026-10-30',temperatura_maxima:34,fonte:'TESTE'}, {codigo_estacao:'A324',data_referencia:'2026-10-31',temperatura_maxima:33,fonte:'TESTE'}];
+  const builder={select(){return this},eq(){return this},order(){return this},async range(){return {data:rows,error:null}}};
+  const result=await getHistoricoAnualEstacao('A324',{supabase:{from(){return builder}},nationalSampleLoader:async()=>archive});
+  assert.equal(result.anos[0].dias_registrados,2);
+  assert.equal(result.anos[0].data_inicial,'2026-10-30');
+  assert.equal(result.data_referencia,'2026-10-31');
+});
+
+test('13. Leitor do acervo compacto preserva estação, data e lacunas', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(),'termocuida-acervo-'));
+  try {
+    await fs.writeFile(path.join(dir,'temperaturas_nacionais_inmet.json'),JSON.stringify({formato:'termocuida-diario-v1',fonte:'TESTE',data_coleta:'2026-11-29',estacoes:{A324:[['2026-10-30',37.2,24.4,42.7917,24],['2026-10-31',37.7,null,null,12]]}}));
+    const rows=await loadOfflineTemperaturasNacionais('A324',dir);
+    assert.equal(rows.length,2);
+    assert.equal(rows[0].codigo_estacao,'A324');
+    assert.equal(rows[1].temperatura_minima,null);
+    assert.equal(rows[1].registros_validos,12);
+    assert.deepEqual(await loadOfflineTemperaturasNacionais('A636',dir),[]);
+  } finally { await fs.rm(dir,{recursive:true,force:true}); }
 });
