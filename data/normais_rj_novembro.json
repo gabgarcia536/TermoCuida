@@ -1,0 +1,67 @@
+{
+  "fonte": "INMET — Normal Climatológica do Brasil 1991-2020, Temperatura Máxima Mensal e Anual (°C), aba TMAX, coluna N",
+  "url": "https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx",
+  "data_coleta": "2026-11-29",
+  "uf": "RJ",
+  "mes": 11,
+  "is_teste": false,
+  "estacoes": [
+    {
+      "codigo": 83007,
+      "nome": "ALTO DA BOA VISTA",
+      "normal_c": 26.8
+    },
+    {
+      "codigo": 83049,
+      "nome": "AVELAR (P.DO ALFERES)",
+      "normal_c": 28.4
+    },
+    {
+      "codigo": 83698,
+      "nome": "CAMPOS",
+      "normal_c": 29.7
+    },
+    {
+      "codigo": 83807,
+      "nome": "CARMO",
+      "normal_c": 30.3
+    },
+    {
+      "codigo": 83718,
+      "nome": "CORDEIRO",
+      "normal_c": 27.7
+    },
+    {
+      "codigo": 83114,
+      "nome": "IGUABA GRANDE",
+      "normal_c": 28.5
+    },
+    {
+      "codigo": 83695,
+      "nome": "ITAPERUNA",
+      "normal_c": 30.4
+    },
+    {
+      "codigo": 83738,
+      "nome": "RESENDE",
+      "normal_c": 28.6
+    },
+    {
+      "codigo": 83696,
+      "nome": "SANTA MARIA MADALENA",
+      "normal_c": 26.1
+    },
+    {
+      "codigo": 83805,
+      "nome": "SANTO ANTONIO DE PADUA",
+      "normal_c": 31
+    },
+    {
+      "codigo": 83744,
+      "nome": "TERESOPOLIS",
+      "normal_c": 25.4
+    }
+  ],
+  "media_simples_c": 28.445455,
+  "observacao": "Média aritmética não ponderada das 11 estações da planilha. Não é uma normal oficial de Vila Militar nem uma média espacial oficial do INMET."
+}

@@ -109,7 +109,7 @@ export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
               <div className="alert-callout indisponivel" role="note">
                 <AlertCircle className="w-5 h-5 flex-shrink-0 text-slate-500" />
                 <div className="text-sm">
-                  <strong className="font-bold">Contagem de Dias de Calor Extremo Bloqueada:</strong> O limiar térmico ainda não foi validado com embasamento oficial do INMET em <code>config/alerta.json</code>.
+                  <strong className="font-bold">Contagem de Dias de Calor Extremo Bloqueada:</strong> A referência regional de novembro não permite calcular uma contagem anual completa. Consulte a metodologia em <code>config/alerta.json</code>.
                 </div>
               </div>
             )}
@@ -167,7 +167,7 @@ export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
                             </span>
                           ) : (
                             <span className="text-xs text-slate-400 italic">
-                              Indisponível (limite não validado)
+                              Indisponível (sem referência anual)
                             </span>
                           )}
                         </td>

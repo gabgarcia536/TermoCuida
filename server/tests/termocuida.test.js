@@ -203,3 +203,14 @@ test('7. Alteração do limite no arquivo config/alerta.json reflete imediatamen
     await fs.rm(tempDir, { recursive: true, force: true });
   }
 });
+
+
+test('8. Referência regional da demonstração fica restrita à estação A621 e a novembro', async () => {
+  const config = { validado: true, limite_temperatura_c: 33.45, dias_consecutivos: 3, escopo: { codigo_estacao: 'A621', mes: 11 } };
+  const serie = [37.5,34.9,35.4,37.8,33.9,27.3,25.5].map((temperatura_maxima,i)=>({data_referencia:'2026-11-'+(21+i),temperatura_maxima}));
+  assert.equal(evaluateHeatAlert(serie, config, 'A621').maior_sequencia_acima, 5);
+  assert.equal(evaluateHeatAlert(serie, config, 'A621').nivel, 'vermelho');
+  assert.equal(evaluateHeatAlert(serie, config, 'A324').nivel, 'indisponivel');
+  assert.equal(evaluateHeatAlert([], config, 'A621').nivel, 'indisponivel');
+  assert.equal(evaluateHeatAlert([{data_referencia:'2026-12-01',temperatura_maxima:40}], config, 'A621').nivel, 'indisponivel');
+});

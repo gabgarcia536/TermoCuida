@@ -1,7 +1,11 @@
 {
-  "validado": false,
-  "limite_temperatura_c": null,
+  "validado": true,
+  "limite_temperatura_c": 33.45,
   "dias_consecutivos": 3,
-  "referencia_inmet": "https://portal.inmet.gov.br/",
-  "observacao": "O INMET adota critério de onda de calor com máxima diária >= 5 °C acima da média climatológica por dias consecutivos. Enquanto não houver limite validado para a regra acadêmica, o alerta permanece indisponível."
+  "referencia_inmet": "https://portal.inmet.gov.br/noticias/inmet-emite-alerta-para-onda-de-calor-nos-pr%C3%B3ximos-dias",
+  "escopo": {
+    "codigo_estacao": "A621",
+    "mes": 11
+  },
+  "observacao": "Indicador acadêmico retrospectivo e provisório: média simples das 11 normais mensais de novembro (RJ, INMET 1991–2020) + 5 °C = 33,45 °C. A621 não consta na planilha; a referência é regional, não uma normal da estação. Aplicável somente à demonstração A621 em novembro. Não constitui aviso oficial, diagnóstico ou limiar clínico. A contagem anual completa permanece indisponível."
 }

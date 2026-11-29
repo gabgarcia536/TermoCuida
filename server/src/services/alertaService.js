@@ -13,11 +13,21 @@ export async function loadAlertaConfig(configPath = env.alertaConfigPath) {
  * Avalia o risco de calor extremo a partir de uma série cronológica diária.
  * Dias sem medição (temperatura_maxima == null) permanecem como lacunas e quebram sequências consecutivas.
  */
-export function evaluateHeatAlert(dailySeries, config) {
+export function evaluateHeatAlert(dailySeries, config, codigoEstacao = null) {
   const requiredDays = Number(config?.dias_consecutivos) > 0 ? Number(config.dias_consecutivos) : 3;
   const threshold = config?.limite_temperatura_c;
   const isValidated = Boolean(config?.validado) && typeof threshold === 'number' && Number.isFinite(threshold);
 
+  const escopo = config?.escopo;
+  const foraDoEscopo = escopo && (codigoEstacao !== escopo.codigo_estacao || dailySeries.length === 0 || dailySeries.some(day => Number(day?.data_referencia?.slice(5, 7)) !== escopo.mes));
+  if (foraDoEscopo) {
+    return {
+      validado: false, nivel: 'indisponivel', titulo: 'Referência regional indisponível', icone: 'info',
+      descricao: 'A referência acadêmica provisória só se aplica à estação A621 em novembro. Não há limiar local disponível para esta estação ou período.',
+      limite_temperatura_c: null, dias_consecutivos_regra: requiredDays,
+      maior_sequencia_acima: 0, dias_acima_limite: 0, referencia_inmet: config.referencia_inmet,
+    };
+  }
   if (!isValidated) {
     return {
       validado: false,
@@ -70,7 +80,7 @@ export function evaluateHeatAlert(dailySeries, config) {
     return {
       validado: true,
       nivel: 'vermelho',
-      titulo: 'Alerta de Calor Extremo',
+      titulo: escopo ? 'Indicador acadêmico: calor acima da referência regional' : 'Alerta de Calor Extremo',
       icone: 'alert-octagon',
       descricao: `Temperatura máxima acima de ${threshold} °C por ${maxStreak} dias consecutivos (regra configurada: ${requiredDays} dias).`,
       limite_temperatura_c: threshold,

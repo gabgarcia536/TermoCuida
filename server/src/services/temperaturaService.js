@@ -158,7 +158,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
     // Recalcula o alerta dinamicamente caso config/alerta.json tenha sido alterado.
     return {
       ...cached,
-      alerta: cached.disponivel ? evaluateHeatAlert(cached.serie_7_dias, alertaConfig) : evaluateHeatAlert([], alertaConfig),
+      alerta: cached.disponivel ? evaluateHeatAlert(cached.serie_7_dias, alertaConfig, code) : evaluateHeatAlert([], alertaConfig, code),
     };
   }
 
@@ -185,7 +185,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
           janela_solicitada: { inicio, fim },
           periodo_exibido: { inicio, fim },
           serie_7_dias: serie,
-          alerta: evaluateHeatAlert(serie, alertaConfig),
+          alerta: evaluateHeatAlert(serie, alertaConfig, code),
           fonte: publicUrl,
           data_referencia: fim,
           modo_offline: false,
@@ -219,7 +219,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
         janela_solicitada: { inicio, fim },
         periodo_exibido: { inicio: serie[0].data_referencia, fim: latestRef },
         serie_7_dias: serie,
-        alerta: evaluateHeatAlert(serie, alertaConfig),
+        alerta: evaluateHeatAlert(serie, alertaConfig, code),
         fonte: ordered[ordered.length - 1].fonte || 'Supabase (tabela temperaturas)',
         data_referencia: latestRef,
         modo_offline: true,
@@ -249,7 +249,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
       janela_solicitada: { inicio, fim },
       periodo_exibido: { inicio: serie[0].data_referencia, fim: latestRef },
       serie_7_dias: serie,
-      alerta: evaluateHeatAlert(serie, alertaConfig),
+      alerta: evaluateHeatAlert(serie, alertaConfig, code),
       fonte: sample.url_fonte || 'data/temperaturas_inmet.json',
       data_referencia: latestRef,
       modo_offline: true,
@@ -267,7 +267,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
     janela_solicitada: { inicio, fim },
     periodo_exibido: null,
     serie_7_dias: [],
-    alerta: evaluateHeatAlert([], alertaConfig),
+    alerta: evaluateHeatAlert([], alertaConfig, code),
     erro: `Não há medições de temperatura disponíveis para a estação ${code} (INMET retornou HTTP ${statusInmet ?? 'indisponível'} e não há registros locais para esta estação).`,
     fonte: 'https://apitempo.inmet.gov.br/',
     data_referencia: null,
@@ -285,7 +285,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
 export function summarizeAnnualHistory(rows, alertaConfig) {
   const byYear = new Map();
   const threshold = alertaConfig?.limite_temperatura_c;
-  const isValidated = Boolean(alertaConfig?.validado) && typeof threshold === 'number' && Number.isFinite(threshold);
+  const isValidated = !alertaConfig?.escopo && Boolean(alertaConfig?.validado) && typeof threshold === 'number' && Number.isFinite(threshold);
 
   for (const row of rows || []) {
     if (!row?.data_referencia) continue;
@@ -378,7 +378,7 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
     disponivel: true,
     codigo_estacao: code,
     anos,
-    alerta_validado: Boolean(alertaConfig?.validado && typeof alertaConfig?.limite_temperatura_c === 'number'),
+    alerta_validado: Boolean(!alertaConfig?.escopo && alertaConfig?.validado && typeof alertaConfig?.limite_temperatura_c === 'number'),
     fonte,
     data_referencia: latestRef,
     modo_offline: modoOffline,

@@ -47,17 +47,17 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({ alerta, className = ''
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold tracking-tight text-base">{alerta.titulo}</span>
           <span className="text-xs uppercase font-extrabold px-2.5 py-0.5 rounded-full border border-current opacity-90">
-            {alerta.nivel === 'indisponivel' ? 'EM VALIDAÇÃO CIENTÍFICA' : `NÍVEL: ${alerta.nivel.toUpperCase()}`}
+            {alerta.nivel === 'indisponivel' ? 'SEM CLASSIFICAÇÃO' : 'INDICADOR ACADÊMICO'}
           </span>
         </div>
         <p className="mt-1 text-sm leading-relaxed opacity-95">{alerta.descricao}</p>
         {alerta.limite_temperatura_c !== null && alerta.validado ? (
           <p className="mt-2 text-xs font-semibold">
-            Critério: {alerta.dias_consecutivos_regra} dias consecutivos acima de {alerta.limite_temperatura_c}°C
+            Critério: {alerta.dias_consecutivos_regra} dias consecutivos acima de {alerta.limite_temperatura_c}°C. Referência regional provisória (A621, novembro), não aviso oficial do INMET nem limiar clínico.
           </p>
         ) : (
           <p className="mt-2 text-xs font-medium opacity-85">
-            Nota de Rigor Acadêmico: Sem classificação de risco artificial. O cálculo aguarda a definição de limiares baseados em dados históricos do INMET e na literatura epidemiológica.
+            Sem classificação quando faltam medições ou uma referência aplicável. A ausência de alerta não significa ausência de risco à saúde.
           </p>
         )}
       </div>

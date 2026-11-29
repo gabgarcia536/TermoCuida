@@ -117,7 +117,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
             </h4>
             <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
               <p>
-                Status atual no servidor: <strong>{sobre?.alerta_config?.validado ? 'Validado' : 'Indisponível (Em Validação Acadêmica)'}</strong>.
+                Status atual no servidor: <strong>{sobre?.alerta_config?.validado ? 'Configurado para demonstração acadêmica' : 'Indisponível (Em Validação Acadêmica)'}</strong>.
               </p>
               <p>
                 Parâmetros: <strong>{sobre?.alerta_config?.dias_consecutivos ?? 3} dias consecutivos</strong> com temperatura máxima acima de <strong>{sobre?.alerta_config?.limite_temperatura_c ?? 'Nenhum valor arbitrário atribuído'}</strong>.
