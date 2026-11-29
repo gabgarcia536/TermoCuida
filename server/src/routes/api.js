@@ -156,6 +156,11 @@ export function createApiRouter() {
           acesso: 'C — exportação manual de dados públicos',
         },
         {
+          nome: 'INMET — Acervo histórico anual das estações automáticas',
+          url: 'https://portal.inmet.gov.br/dadoshistoricos/',
+          acesso: 'C — arquivos públicos anuais; cobertura conforme acervo',
+        },
+        {
           nome: 'INMET — Normais climatológicas 1991–2020 (TMAX)',
           url: 'https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx',
           acesso: 'C — planilha pública',

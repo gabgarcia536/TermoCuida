@@ -24,7 +24,17 @@ export function formatOfflineNotice(dataReferencia) {
 }
 
 export async function loadSampleIndex(dataDir = env.dataDir) {
-  return readLocalJson('amostra.json', dataDir);
+  const index = await readLocalJson('amostra.json', dataDir);
+  try {
+    const archive = await readLocalJson('temperaturas_nacionais_inmet.json', dataDir);
+    const stations = Object.values(archive.estacoes || {}).filter(Array.isArray);
+    if (!stations.length) return index;
+    return {...index, arquivos: [...index.arquivos, {
+      id: 'temperaturas_nacionais_inmet', arquivo: 'temperaturas_nacionais_inmet.json', fonte: 'INMET — acervo anual',
+      url: archive.fonte, data_coleta: archive.data_coleta, registros: stations.reduce((sum, rows) => sum + rows.length, 0),
+      escopo: stations.length + ' estações com medições; acervo de janeiro a outubro de 2026',
+    }]};
+  } catch (error) { if (error.code === 'ENOENT') return index; throw error; }
 }
 
 export async function loadOfflineEstacoes(dataDir = env.dataDir) {

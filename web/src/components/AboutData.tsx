@@ -156,7 +156,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
                 <strong>Acesso ao INMET:</strong> O catálogo de estações respondeu sem chave. A rota pública de medições retornou HTTP 204 nos testes; a rota autenticada não foi validada com uma chave ativa em <code>INMET_API_TOKEN</code> (sem token, a rota pública retorna HTTP 204).
               </li>
               <li>
-                <strong>Cobertura Local:</strong> A amostra offline do INMET cobre a estação A621 (Vila Militar - RJ), entre 21/11/2026 e 27/11/2026.
+                <strong>Cobertura Local:</strong> A amostra de novembro cobre A621 (Vila Militar - RJ), entre 21/11/2026 e 27/11/2026. {sobre?.amostras?.arquivos.some(a => a.id === 'temperaturas_nacionais_inmet') ? 'O acervo histórico nacional acrescenta medições de janeiro a outubro de 2026, com cobertura variável por estação. Não representa condições atuais.' : 'O acervo nacional ainda não está publicado.'}
               </li>
               <li>
                 <strong>Natureza Demográfica:</strong> Os dados do Censo 2022 representam população residente potencialmente exposta, e não prontuário médico ou internações hospitalares ativas.

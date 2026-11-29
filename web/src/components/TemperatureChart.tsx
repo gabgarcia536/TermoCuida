@@ -352,7 +352,7 @@ export const TemperatureChart: React.FC<TemperatureChartProps> = ({ serie, limit
                     <td className="px-4 py-3">
                       {!isLacuna ? (
                         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                          Consistente
+                          {day.registros_validos < 24 ? 'Parcial' : '24 leituras'}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
