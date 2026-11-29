@@ -1,0 +1,13 @@
+{
+  "name": "termocuida",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sistema TermoCuida — Vigilância de calor extremo e população idosa exposta.",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "npm --prefix server run start",
+    "test": "npm --prefix server test"
+  }
+}

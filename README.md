@@ -1,0 +1,183 @@
+# TermoCuida
+
+Sistema web informativo de vigilância em saúde climática para monitoramento de calor extremo e estimativa da população idosa potencialmente exposta a partir de dados oficiais do **INMET** e do **IBGE**.
+
+> **Aviso:** Informativo. Não substitui atendimento de saúde. Emergência: **SAMU 192**.
+
+---
+
+## 1. Problema e Objetivo
+
+Episódios de calor extremo aumentam o risco de desidratação, descompensação cardiovascular e insolação em pessoas idosas, que possuem menor percepção fisiológica de sede e termorregulação reduzida.
+
+O **TermoCuida** tem como objetivo:
+1. Associar automaticamente qualquer município brasileiro selecionado à estação meteorológica operante mais próxima do INMET.
+2. Monitorar a temperatura máxima dos últimos sete dias, destacando lacunas de medição sem preenchê-las com zero.
+3. Apresentar a população residente com 60 anos ou mais (Censo Demográfico 2022) potencialmente exposta.
+4. Disponibilizar orientações preventivas verificadas em fontes de saúde pública e um checklist diário para cuidadores salvo exclusivamente no aparelho do usuário.
+
+## 2. Público-Alvo
+
+- Cuidadores familiares e profissionais.
+- Instituições de Longa Permanência para Idosos (ILPIs).
+- Famílias e gestores locais de saúde e assistência social.
+
+---
+
+## 3. Fontes Oficiais, Níveis de Acesso e Endpoints
+
+| Fonte | Endpoint / URL | Nível de acesso | Status observado |
+|---|---|---|---|
+| INMET — Estações automáticas | `https://apitempo.inmet.gov.br/estacoes/T` | Público (JSON) | HTTP 200 |
+| INMET — Medições por estação (público) | `https://apitempo.inmet.gov.br/estacao/{inicio}/{fim}/{codigo}` | Público | HTTP 204 (corpo vazio sem token) |
+| INMET — Medições por estação (autenticado) | `https://apitempo.inmet.gov.br/token/estacao/{inicio}/{fim}/{codigo}/{INMET_API_TOKEN}` | Restrito por token no servidor | HTTP 200 `"CHAVE INVÁLIDA!"` com chave inválida |
+| INMET — Tabela de Estações | `https://tempo.inmet.gov.br/TabelaEstacoes/` | Portal web oficial | Usado para exportação manual da amostra `A621` |
+| IBGE — Estados | `https://servicodados.ibge.gov.br/api/v1/localidades/estados` | Público (JSON) | HTTP 200 |
+| IBGE — Municípios por UF | `https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios` | Público (JSON) | HTTP 200 |
+| IBGE — Malhas (centroides municipais) | `https://servicodados.ibge.gov.br/api/v3/malhas/municipios/{codigo}/metadados` | Público (JSON) | HTTP 200 |
+| IBGE — Censo 2022 (metadados) | `https://servicodados.ibge.gov.br/api/v3/agregados/9514/metadados` | Público (JSON) | HTTP 200 |
+| IBGE — Censo 2022 (população 60+) | `https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6%5B{codigo}%5D&classificacao=2%5B6794%5D%7C287%5B100362,93095,93096,93097,93098,49108,49109,60040,60041,6653%5D%7C286%5B113635%5D` | Público (JSON) | HTTP 200 |
+| Ministério da Saúde | `https://www.gov.br/saude/pt-br` | Público (Web) | Orientações preventivas verificadas |
+
+### Exemplos reais de respostas observadas
+
+**INMET — `https://apitempo.inmet.gov.br/estacoes/T` (HTTP 200, trecho):**
+```json
+[
+  {
+    "CD_ESTACAO": "A621",
+    "DC_NOME": "RIO DE JANEIRO - VILA MILITAR",
+    "SG_ESTADO": "RJ",
+    "CD_SITUACAO": "Operante",
+    "TP_ESTACAO": "Automatica",
+    "SG_ENTIDADE": "INMET",
+    "VL_LATITUDE": "-22.86138888",
+    "VL_LONGITUDE": "-43.41138888"
+  }
+]
+```
+
+**IBGE Malhas — `https://servicodados.ibge.gov.br/api/v3/malhas/municipios/3304557/metadados` (HTTP 200):**
+```json
+[
+  {
+    "id": "3304557",
+    "nivel-geografico": "município",
+    "centroide": { "longitude": -43.458, "latitude": -22.9255 },
+    "area": { "dimensao": "1200.329", "unidade": { "id": "km2", "nome": "Quilômetros quadrados" } }
+  }
+]
+```
+
+**IBGE Censo 2022 — Agregado 9514 para `3304557` (HTTP 200, trecho):**
+```json
+[
+  {
+    "id": "93",
+    "variavel": "População residente",
+    "resultados": [
+      {
+        "classificacoes": [
+          { "id": "2", "nome": "Sexo", "categoria": { "6794": "Total" } },
+          { "id": "287", "nome": "Idade", "categoria": { "100362": "Total" } },
+          { "id": "286", "nome": "Forma de declaração da idade", "categoria": { "113635": "Total" } }
+        ],
+        "series": [
+          { "localidade": { "id": "3304557", "nome": "Rio de Janeiro (RJ)" }, "serie": { "2022": "6211223" } }
+        ]
+      }
+    ]
+  }
+]
+```
+
+---
+
+## 4. Esquema do Banco de Dados (PostgreSQL / Supabase)
+
+O banco segue exatamente o schema definido em [termocuida_banco_sql/estrutura.sql](termocuida_banco_sql/estrutura.sql), com RLS ativo e acesso exclusivo no servidor via `service_role`:
+
+- **`estacoes`**: `codigo_estacao` (PK), `nome`, `uf`, `latitude`, `longitude`, `situacao`, `entidade`, `tipo`, `fonte`, `data_coleta`, `importado_em`, `is_teste`.
+- **`municipios`**: `codigo_ibge` (PK), `codigo_estacao` (FK -> `estacoes.codigo_estacao`), `nome`, `uf`, `latitude`, `longitude`, `fonte`, `data_coleta`, `importado_em`, `is_teste`.
+- **`temperaturas`**: (`codigo_estacao`, `data_referencia`) (PK composta; `codigo_estacao` FK -> `estacoes.codigo_estacao`), `fuso_horario`, `temperatura_maxima`, `temperatura_minima`, `umidade_media`, `registros_validos`, `fonte`, `data_coleta`, `importado_em`, `is_teste`.
+- **`populacao_idosa`**: (`codigo_ibge`, `ano_referencia`) (PK composta; `codigo_ibge` FK -> `municipios.codigo_ibge`), `populacao_total`, `populacao_60_mais`, `fonte`, `data_coleta`, `importado_em`, `is_teste`.
+
+---
+
+## 5. Instalação, Variáveis de Ambiente e Execução
+
+### Pré-requisitos
+- Node.js LTS (`>= 20`, validado em `v26.13.1`) e `npm` (`11.20.0`).
+
+### Variáveis de ambiente (exclusivamente no servidor)
+Copie `.env.example` para `.env` na raiz do projeto (nunca envie `.env` ao GitHub):
+
+```env
+PORT=3001
+SUPABASE_URL=https://nvmufmjajokfiqabhfde.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=
+INMET_API_TOKEN=
+```
+
+### Instalação das dependências
+```bash
+npm --prefix server install
+npm --prefix web install
+```
+
+### Build do front-end e execução
+```bash
+# Gerar build de produção do front-end (web/dist)
+npm run build
+
+# Iniciar servidor API + front-end integrado em http://localhost:3001
+npm start
+```
+
+Para desenvolvimento com recarregamento automático em duas janelas:
+```bash
+npm run dev:server
+npm run dev:web
+```
+
+### Executar testes automatizados
+```bash
+npm test
+```
+
+---
+
+## 6. Funcionamento do Plano B (Modo Offline)
+
+1. A pasta `data/` contém amostras reais indexadas por `data/amostra.json`:
+   - `estacoes_inmet.json` (665 estações)
+   - `municipios_ibge.json` (92 municípios do RJ)
+   - `malhas_rj_ibge.json` (92 centroides oficiais do IBGE para o RJ)
+   - `metadados_ibge.json` (metadados do agregado 9514)
+   - `populacao_idosa_ibge.json` (Rio de Janeiro — Censo 2022)
+   - `temperaturas_inmet.json` (168 registros horários UTC da estação `A621`, de `2026-11-21` a `2026-11-27`)
+2. Sempre que uma API oficial falha ou retorna vazio (como o endpoint `/estacao/...` do INMET retornando HTTP 204 sem `INMET_API_TOKEN`), o servidor consulta o Supabase e, em seguida, os arquivos locais de `data/`.
+3. A resposta retorna `modo_offline: true` e exibe o aviso `"Dados de [data de referência] (modo offline)."` sem apresentar dados históricos como atuais.
+4. Quando não há dados locais para o município/estação selecionado (por exemplo, estações diferentes de `A621`), o sistema informa a indisponibilidade sem substituir por dados de outro município.
+
+---
+
+## 7. Regra de Alerta e Limitações
+
+- A regra de alerta é configurável em `config/alerta.json` (`validado`, `limite_temperatura_c`, `dias_consecutivos`).
+- Por padrão, inicia com `validado: false` e `limite_temperatura_c: null`, exibindo **Alerta indisponível**, pois o critério oficial de onda de calor do INMET utiliza anomalia relativa (`>= 5 °C` acima da média climatológica mensal) e não um valor absoluto único em °C.
+- **Limitações atuais:**
+  - Sem `INMET_API_TOKEN`, o endpoint REST de medições por estação retorna HTTP 204 e apenas a estação `A621` possui amostra meteorológica local (7 dias: `21/11/2026` a `27/11/2026`).
+  - O histórico anual apresenta cobertura parcial (`7 / 365` dias = `1,92%`) e sinaliza explicitamente histórico incompleto.
+  - Indicadores demográficos representam população potencialmente exposta, não casos clínicos.
+
+---
+
+## 8. Prompts Utilizados e Correções Realizadas
+
+- **Prompt base:** Especificação acadêmica do projeto TermoCuida (validação prévia de endpoints, banco existente no Supabase, Plano B obrigatório com amostras reais, 7 telas do MVP, acessibilidade AA, privacidade sem login e testes).
+- **Correções realizadas durante o desenvolvimento:**
+  1. **Validação do endpoint de temperatura do INMET:** testes reais mostraram `HTTP 204` sem token em `/estacao/{inicio}/{fim}/{codigo}` e `HTTP 200 "CHAVE INVÁLIDA!"` em `/token/estacao/...`; implementou-se suporte opcional a `INMET_API_TOKEN` no servidor com acionamento automático do Plano B.
+  2. **Coordenadas municipais:** o arquivo `municipios_ibge.json` não trazia latitude/longitude; integrou-se a API oficial de Malhas v3 do IBGE (`centroide`) com amostra real em `data/malhas_rj_ibge.json`.
+  3. **Estação mais próxima do Rio de Janeiro vs. amostra `A621`:** o centroide geográfico do município do Rio de Janeiro fica a `5,88 km` de `A636` (Jacarepaguá) e `8,58 km` de `A621` (Vila Militar). Em vez de burlar o Haversine, o sistema mantém `A636` como mais próxima ao centroide, exibe automaticamente `A621` para municípios vizinhos como Nilópolis (`4,83 km`) e permite alternar manualmente entre as 3 estações operantes mais próximas.
+  4. **Execução do npm no PowerShell:** contornada a política de scripts usando `npm.cmd` e atualizando o `PATH` após a instalação do Node.js LTS.

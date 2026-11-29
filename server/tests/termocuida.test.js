@@ -1,0 +1,204 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+
+import { evaluateHeatAlert } from '../src/services/alertaService.js';
+import { getEstacoes } from '../src/services/estacaoService.js';
+import { loadOfflineEstacoes, loadOfflineMunicipiosRj, loadOfflinePopulacaoSample } from '../src/services/fallbackService.js';
+import { getMunicipiosByUf } from '../src/services/ibgeService.js';
+import { calculateElderlyProportion, getPopulacaoIdosa, parseIbgeElderlyResponse } from '../src/services/populacaoService.js';
+import { buildSevenDaySeries, getTemperaturasEstacao } from '../src/services/temperaturaService.js';
+import { MemoryTtlCache } from '../src/utils/cache.js';
+import { findNearestOperatingStation, haversineDistanceKm } from '../src/utils/geo.js';
+
+test('1. Cálculo de população idosa soma corretamente as faixas de 60+ da amostra real do IBGE', async () => {
+  const sample = await loadOfflinePopulacaoSample();
+  const parsed = parseIbgeElderlyResponse(sample, 3304557);
+
+  assert.equal(parsed.codigo_ibge, 3304557);
+  assert.equal(parsed.ano_referencia, 2022);
+  assert.equal(parsed.populacao_total, 6211223);
+  assert.equal(parsed.populacao_60_mais, 1253171);
+  assert.equal(parsed.faixas_etarias.length, 9);
+});
+
+test('2. Cálculo de proporção de idosos e proteção contra população total zero', () => {
+  assert.equal(calculateElderlyProportion(1253171, 6211223), 20.18);
+  assert.equal(calculateElderlyProportion(500, 0), 0);
+});
+
+test('3. Identificação da estação operante mais próxima via Haversine ignora estações em Pane', async () => {
+  const estacoes = await loadOfflineEstacoes();
+  const municipiosRj = await loadOfflineMunicipiosRj();
+  const nilopolis = municipiosRj.find((m) => m.codigo_ibge === 3303203);
+
+  assert.ok(nilopolis);
+  const nearest = findNearestOperatingStation(nilopolis.latitude, nilopolis.longitude, estacoes);
+  assert.ok(nearest);
+  assert.equal(nearest.codigo_estacao, 'A621');
+  assert.equal(nearest.situacao, 'Operante');
+  assert.ok(nearest.distancia_km > 0 && nearest.distancia_km < 10);
+
+  // Garante que uma estação mais próxima em Pane não é escolhida.
+  const customStations = [
+    { codigo_estacao: 'PANE1', nome: 'EM PANE', situacao: 'Pane', latitude: -22.8, longitude: -43.4 },
+    { codigo_estacao: 'OP1', nome: 'OPERANTE', situacao: 'Operante', latitude: -22.9, longitude: -43.5 },
+  ];
+  const chosen = findNearestOperatingStation(-22.801, -43.401, customStations);
+  assert.equal(chosen.codigo_estacao, 'OP1');
+  assert.ok(haversineDistanceKm(-22.8, -43.4, -22.9, -43.5) > 10);
+});
+
+test('4. Regra de calor extremo durante três dias consecutivos', () => {
+  const configValidada = { validado: true, limite_temperatura_c: 35, dias_consecutivos: 3 };
+
+  const tresConsecutivos = [
+    { data_referencia: '2026-11-21', temperatura_maxima: 35.5 },
+    { data_referencia: '2026-11-22', temperatura_maxima: 36.1 },
+    { data_referencia: '2026-11-23', temperatura_maxima: 37.0 },
+    { data_referencia: '2026-11-24', temperatura_maxima: 30.0 },
+  ];
+  const resVermelho = evaluateHeatAlert(tresConsecutivos, configValidada);
+  assert.equal(resVermelho.nivel, 'vermelho');
+  assert.equal(resVermelho.maior_sequencia_acima, 3);
+
+  const intercalados = [
+    { data_referencia: '2026-11-21', temperatura_maxima: 36.0 },
+    { data_referencia: '2026-11-22', temperatura_maxima: 32.0 },
+    { data_referencia: '2026-11-23', temperatura_maxima: 36.2 },
+    { data_referencia: '2026-11-24', temperatura_maxima: 36.5 },
+  ];
+  const resLaranja = evaluateHeatAlert(intercalados, configValidada);
+  assert.equal(resLaranja.nivel, 'laranja');
+  assert.equal(resLaranja.maior_sequencia_acima, 2);
+
+  const naoValidada = evaluateHeatAlert(tresConsecutivos, {
+    validado: false,
+    limite_temperatura_c: null,
+    dias_consecutivos: 3,
+  });
+  assert.equal(naoValidada.nivel, 'indisponivel');
+  assert.equal(naoValidada.validado, false);
+});
+
+test('5. Ausência de medições gera lacuna (null), nunca zero, e interrompe sequência consecutiva', () => {
+  const rows = [
+    { data_referencia: '2026-11-21', temperatura_maxima: 36.2, temperatura_minima: 24.0, umidade_media: 70, registros_validos: 24 },
+    { data_referencia: '2026-11-22', temperatura_maxima: 36.5, temperatura_minima: 24.1, umidade_media: 72, registros_validos: 24 },
+    // 2026-11-23 ausente
+    { data_referencia: '2026-11-24', temperatura_maxima: 37.1, temperatura_minima: 24.5, umidade_media: 74, registros_validos: 24 },
+  ];
+
+  const serie = buildSevenDaySeries(rows, '2026-11-27', 7);
+  const diaSemMedicao = serie.find((d) => d.data_referencia === '2026-11-23');
+  assert.ok(diaSemMedicao);
+  assert.equal(diaSemMedicao.temperatura_maxima, null);
+  assert.equal(diaSemMedicao.sem_medicao, true);
+
+  const alerta = evaluateHeatAlert(serie, { validado: true, limite_temperatura_c: 35, dias_consecutivos: 3 });
+  assert.equal(alerta.maior_sequencia_acima, 2);
+  assert.equal(alerta.nivel, 'laranja');
+});
+
+test('6. Falha das APIs aciona Plano B com aviso offline e sem substituir municípios sem dados', async () => {
+  const failingFetch = async () => ({ ok: false, status: 204, empty: true, data: null, error: 'HTTP 204 No Content' });
+
+  const estRes = await getEstacoes({
+    fetchFn: failingFetch,
+    supabase: null,
+    cache: new MemoryTtlCache(),
+  });
+  assert.equal(estRes.modo_offline, true);
+  assert.equal(estRes.estacoes.length, 665);
+  assert.match(estRes.aviso_offline, /Dados de .* \(modo offline\)\./);
+
+  const munRjRes = await getMunicipiosByUf('RJ', {
+    fetchFn: failingFetch,
+    supabase: null,
+    cache: new MemoryTtlCache(),
+  });
+  assert.equal(munRjRes.ok, true);
+  assert.equal(munRjRes.modo_offline, true);
+  assert.equal(munRjRes.municipios.length, 92);
+
+  // Município sem amostra local de temperatura (A606) não deve receber dados de A621.
+  const tempSemDados = await getTemperaturasEstacao('A606', {
+    fetchFn: failingFetch,
+    supabase: null,
+    cache: new MemoryTtlCache(),
+  });
+  assert.equal(tempSemDados.disponivel, false);
+  assert.equal(tempSemDados.modo_offline, true);
+
+  // Estação A621 possui amostra real em data/temperaturas_inmet.json.
+  const tempA621 = await getTemperaturasEstacao('A621', {
+    fetchFn: failingFetch,
+    supabase: null,
+    cache: new MemoryTtlCache(),
+  });
+  assert.equal(tempA621.disponivel, true);
+  assert.equal(tempA621.modo_offline, true);
+  assert.equal(tempA621.aviso_offline, 'Dados de 2026-11-27 (modo offline).');
+  assert.equal(tempA621.serie_7_dias.length, 7);
+
+  // População offline: RJ disponível, outro município indisponível sem substituição.
+  const popRj = await getPopulacaoIdosa(3304557, {
+    fetchFn: failingFetch,
+    supabase: null,
+    cache: new MemoryTtlCache(),
+  });
+  assert.equal(popRj.disponivel, true);
+  assert.equal(popRj.populacao_60_mais, 1253171);
+
+  const popOutro = await getPopulacaoIdosa(3300704, {
+    fetchFn: failingFetch,
+    supabase: null,
+    cache: new MemoryTtlCache(),
+  });
+  assert.equal(popOutro.disponivel, false);
+});
+
+test('7. Alteração do limite no arquivo config/alerta.json reflete imediatamente na avaliação', async () => {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'termocuida-alerta-'));
+  const configPath = path.join(tempDir, 'alerta.json');
+  const cache = new MemoryTtlCache();
+  const failingFetch = async () => ({ ok: false, status: 204, empty: true, data: null, error: 'HTTP 204' });
+
+  try {
+    await fs.writeFile(
+      configPath,
+      JSON.stringify({ validado: false, limite_temperatura_c: null, dias_consecutivos: 3 }),
+      'utf-8'
+    );
+
+    const antes = await getTemperaturasEstacao('A621', {
+      fetchFn: failingFetch,
+      supabase: null,
+      cache,
+      alertaConfigPath: configPath,
+    });
+    assert.equal(antes.alerta.nivel, 'indisponivel');
+
+    // Na amostra A621 (21..27/11/2026), as máximas são: 37.5, 34.9, 35.4, 37.8, 33.9, 27.3, 25.5.
+    // Com limite 34.0 °C por 3 dias consecutivos, 21..25 (5 dias: 37.5, 34.9, 35.4, 37.8) >= 34.0 -> 4 dias consecutivos -> vermelho!
+    await fs.writeFile(
+      configPath,
+      JSON.stringify({ validado: true, limite_temperatura_c: 34.0, dias_consecutivos: 3 }),
+      'utf-8'
+    );
+
+    const depois = await getTemperaturasEstacao('A621', {
+      fetchFn: failingFetch,
+      supabase: null,
+      cache,
+      alertaConfigPath: configPath,
+    });
+    assert.equal(depois.alerta.validado, true);
+    assert.equal(depois.alerta.nivel, 'vermelho');
+    assert.equal(depois.alerta.maior_sequencia_acima, 4);
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true });
+  }
+});
