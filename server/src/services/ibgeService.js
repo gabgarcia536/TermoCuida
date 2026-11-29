@@ -190,6 +190,7 @@ export async function getMunicipioComEstacao(codigoIbge, {
     return { ok: false, status: 400, erro: 'Código IBGE do município inválido.' };
   }
 
+  const estacoesPromise = getEstacoes({ fetchFn, supabase, forceOffline });
   let municipio = null;
   let municipioFonte = '';
   let municipioDataRef = new Date().toISOString().slice(0, 10);
@@ -245,7 +246,7 @@ export async function getMunicipioComEstacao(codigoIbge, {
     return { ok: false, status: 404, erro: `Município ${codigo} não encontrado.` };
   }
 
-  const estacoesRes = await getEstacoes({ fetchFn, supabase, forceOffline });
+  const estacoesRes = await estacoesPromise;
   const estacoesProximas = findNearestOperatingStations(
     municipio.latitude,
     municipio.longitude,

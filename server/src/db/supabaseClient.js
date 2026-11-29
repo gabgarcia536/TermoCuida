@@ -19,6 +19,9 @@ export function getSupabaseClient() {
   }
   if (!cachedClient) {
     cachedClient = createClient(env.supabaseUrl, env.supabaseServiceRoleKey, {
+      global: {
+        fetch: (input, init = {}) => fetch(input, { ...init, signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(6000)]) : AbortSignal.timeout(6000) }),
+      },
       auth: {
         persistSession: false,
         autoRefreshToken: false,

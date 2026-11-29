@@ -2,7 +2,7 @@
  * Cliente HTTP compartilhado para chamadas oficiais ao INMET e ao IBGE.
  * Envia User-Agent explícito (exigência observada na API do INMET) e aplica timeout.
  */
-export async function fetchJsonWithStatus(url, { timeoutMs = 15000, headers = {} } = {}) {
+export async function fetchJsonWithStatus(url, { timeoutMs = 7000, headers = {} } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
