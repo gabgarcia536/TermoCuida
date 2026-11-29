@@ -247,8 +247,8 @@ export async function getMunicipioComEstacao(codigoIbge, {
 
   const estacoesRes = await getEstacoes({ fetchFn, supabase, forceOffline });
   const estacoesProximas = findNearestOperatingStations(
-    Number(municipio.latitude),
-    Number(municipio.longitude),
+    municipio.latitude,
+    municipio.longitude,
     estacoesRes.estacoes,
     3
   );
