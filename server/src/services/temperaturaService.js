@@ -204,6 +204,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
       .from('temperaturas')
       .select('*')
       .eq('codigo_estacao', code)
+      .eq('is_teste', false)
       .order('data_referencia', { ascending: false })
       .limit(7);
 
@@ -269,9 +270,9 @@ export async function getTemperaturasEstacao(codigoEstacao, {
     alerta: evaluateHeatAlert([], alertaConfig),
     erro: `Não há medições de temperatura disponíveis para a estação ${code} (INMET retornou HTTP ${statusInmet ?? 'indisponível'} e não há registros locais para esta estação).`,
     fonte: 'https://apitempo.inmet.gov.br/',
-    data_referencia: '2026-11-28',
+    data_referencia: null,
     modo_offline: true,
-    aviso_offline: formatOfflineNotice('2026-11-28'),
+    aviso_offline: 'Sem medições disponíveis para a estação selecionada.',
     detalhe_inmet_http: statusInmet,
   };
   cache.set(cacheKey, unavailablePayload);
@@ -336,6 +337,7 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
       .from('temperaturas')
       .select('*')
       .eq('codigo_estacao', code)
+      .eq('is_teste', false)
       .order('data_referencia', { ascending: true });
     if (!error && Array.isArray(data) && data.length > 0) {
       rows = data;
@@ -365,7 +367,7 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
       anos: [],
       erro: `Sem histórico armazenado para a estação ${code}.`,
       modo_offline: true,
-      aviso_offline: formatOfflineNotice('2026-11-28'),
+      aviso_offline: 'Sem histórico de medições disponível para a estação selecionada.',
     };
   }
 
