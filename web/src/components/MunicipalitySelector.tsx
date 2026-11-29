@@ -202,7 +202,7 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
             </div>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
             <span>Fonte: {fonteLista}</span>
             <span>Ref: {dataReferenciaLista}</span>
           </div>
@@ -313,7 +313,7 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
             )}
           </div>
 
-          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
             <span>Cálculo: Fórmula de Haversine (raio terrestre = 6.371 km)</span>
             <a
               href="https://tempo.inmet.gov.br/TabelaEstacoes/"

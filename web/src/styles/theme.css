@@ -597,7 +597,7 @@ body.dark .metric-tile-title { color: #A8B8CC; }
   .current-status-chip .truncate { min-width: 0; max-width: 100%; }
   .header-right { flex-shrink: 0; }
   .top-header { gap: 8px; padding: 0 10px; }
-  .dashboard-main { padding: 16px 12px 100px; }
+  .dashboard-main { padding: 16px 12px 100px; overflow-wrap: anywhere; }
   .dash-card { padding: 16px; min-width: 0; }
   .samu-footer { flex-wrap: wrap; gap: 4px; padding: 8px; text-align: center; font-size: .8rem; }
   .samu-badge { font-size: .8rem; }

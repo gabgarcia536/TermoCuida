@@ -1,15 +1,12 @@
 name: Validacao de interface publica
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/test-interface.mjs'
-      - '.github/workflows/validacao-interface.yml'
+  deployment_status:
 permissions:
   contents: read
 jobs:
   interface:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
