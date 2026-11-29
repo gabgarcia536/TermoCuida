@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const serverRoot = path.resolve(__dirname, '..', '..');
-const projectRoot = path.resolve(serverRoot, '..');
+const projectRoot = process.env.VERCEL === '1' ? process.cwd() : path.resolve(serverRoot, '..');
 
 // Carrega .env da raiz do projeto ou da pasta server, sem expor credenciais no cliente.
 dotenv.config({ path: path.join(projectRoot, '.env') });

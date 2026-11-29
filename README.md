@@ -201,3 +201,9 @@ npm test
   2. **Coordenadas municipais:** o arquivo `municipios_ibge.json` não trazia latitude/longitude; integrou-se a API oficial de Malhas v3 do IBGE (`centroide`) com amostra real em `data/malhas_rj_ibge.json`.
   3. **Estação mais próxima do Rio de Janeiro vs. amostra `A621`:** o centroide geográfico do município do Rio de Janeiro fica a `5,88 km` de `A636` (Jacarepaguá) e `8,58 km` de `A621` (Vila Militar). Em vez de burlar o Haversine, o sistema mantém `A636` como mais próxima ao centroide, exibe automaticamente `A621` para municípios vizinhos como Nilópolis (`4,83 km`) e permite alternar manualmente entre as 3 estações operantes mais próximas.
   4. **Execução do npm no PowerShell:** contornada a política de scripts usando `npm.cmd` e atualizando o `PATH` após a instalação do Node.js LTS.
+
+## Publicação na Vercel
+
+Importe o repositório na raiz (não em `web/`). A configuração `vercel.json` instala as dependências com os lockfiles existentes, executa os testes, compila o React e encaminha as rotas `/api/*` a uma função Node que reutiliza o Express. As amostras JSON e a configuração do indicador são incluídas na função; o banco persistente continua sendo o Supabase. O cache de uma hora em memória é por instância da função e pode ser descartado pela hospedagem.
+
+Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambiente do projeto Vercel (Production). Nunca publique o arquivo `.env`. `INMET_API_TOKEN` permanece opcional até ser obtido. Após o deploy, confira `/api/health` e `/api/municipios/3303203/painel`; confirme a conexão com o banco e teste as sete telas. O limite regional de demonstração não é aviso oficial.
