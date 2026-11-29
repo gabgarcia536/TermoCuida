@@ -19,6 +19,8 @@ interface MonitoringPanelProps {
   temperaturas: TemperaturasResponse | null;
   estacoesProximas: Estacao[];
   onSelectEstacaoProxima: (codigo: string) => void;
+  onOpenDemo: () => void;
+  estacaoAutomatica: Estacao | null;
   carregando: boolean;
 }
 
@@ -28,6 +30,8 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
   temperaturas,
   estacoesProximas,
   onSelectEstacaoProxima,
+  onOpenDemo,
+  estacaoAutomatica,
   carregando,
 }) => {
   if (carregando) {
@@ -65,6 +69,9 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
 
   const diasComMedicao = temperaturas.serie_7_dias.filter((d) => !d.sem_medicao).length;
   const totalDiasJanela = 7;
+  const semMedicoes = !temperaturas.disponivel || diasComMedicao === 0;
+  const alternativaA621 = estacoesProximas.find(e => e.codigo_estacao === 'A621' && e.codigo_estacao !== estacao?.codigo_estacao);
+  const estacaoAlternativa = estacaoAutomatica && estacao && estacaoAutomatica.codigo_estacao !== estacao.codigo_estacao;
   const alertaComLimiteDefinido = Boolean(
     temperaturas.alerta.validado &&
     temperaturas.alerta.limite_temperatura_c !== null &&
@@ -83,8 +90,18 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
         </div>
       )}
 
-      {/* Banner Principal de Risco Térmico */}
-      <AlertBanner alerta={temperaturas.alerta} />
+      {semMedicoes && (
+        <div className="dash-card space-y-3">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Consultar uma série meteorológica disponível</h2>
+          <p className="text-sm text-slate-700 dark:text-slate-300">A estação selecionada não retornou medições. Você pode consultar outra estação próxima ou abrir o exemplo histórico de Nilópolis, sem atribuir dados de uma estação a outra.</p>
+          <div className="flex flex-wrap gap-3">
+            {alternativaA621 && <button type="button" onClick={() => onSelectEstacaoProxima('A621')} className="rounded-lg bg-teal-700 text-white px-4 py-3 font-semibold hover:bg-teal-800">Consultar Vila Militar (A621) — {alternativaA621.distancia_km.toFixed(1)} km</button>}
+            <button type="button" onClick={onOpenDemo} className="rounded-lg border border-teal-600 text-teal-700 dark:text-emerald-400 px-4 py-3 font-semibold hover:underline">Abrir demonstração com dados reais de Nilópolis (21–27/11/2026)</button>
+          </div>
+        </div>
+      )}
+      {/* Indicador referente exclusivamente à estação e ao período exibidos */}
+      {!semMedicoes && <AlertBanner alerta={temperaturas.alerta} />}
 
       <div className="dash-card text-sm text-slate-700 dark:text-slate-200"><strong>Cuidados em dias quentes:</strong> beba água regularmente, respeite restrições de líquidos, fique em local fresco, evite sol intenso e observe sinais como tontura, fraqueza e confusão. Em suspeita de insolação, ligue 192. Fonte: <a href="https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2023/nota-tecnica-conjunta-onda-calor.pdf/view" className="underline" target="_blank" rel="noreferrer">Ministério da Saúde (2023)</a>. Veja a aba Cuidados &amp; Prevenção.</div>
       {/* Identificação e Métricas Principais */}
@@ -103,9 +120,10 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
             {estacao && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
                 <Radio className="w-3.5 h-3.5 text-teal-600 dark:text-emerald-400" />
-                Estação Vinculada: <strong>{estacao.codigo_estacao} ({estacao.nome})</strong> a {estacao.distancia_km.toFixed(1)} km
+                {estacaoAlternativa ? 'Estação alternativa selecionada:' : 'Estação vinculada:'} <strong>{estacao.codigo_estacao} ({estacao.nome})</strong> a {estacao.distancia_km.toFixed(1)} km
               </p>
             )}
+            {estacaoAlternativa && <p className="text-xs mt-2 text-slate-600 dark:text-slate-300">A estação mais próxima é {estacaoAutomatica.codigo_estacao}. As temperaturas exibidas pertencem exclusivamente à estação alternativa selecionada. <button type="button" className="underline font-semibold" onClick={() => onSelectEstacaoProxima(estacaoAutomatica.codigo_estacao)}>Voltar à mais próxima</button>.</p>}
           </div>
 
           <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 self-start md:self-auto">
@@ -181,7 +199,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
         </div>
 
         {/* Conteúdo Central: Gráfico ou Aviso Estruturado de Ausência de Dados */}
-        {!temperaturas.disponivel || temperaturas.serie_7_dias.length === 0 ? (
+        {semMedicoes ? (
           <div className="p-6 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 my-6 text-slate-700 dark:text-slate-300">
             <div className="flex items-start gap-4">
               <div className="p-3 bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 rounded-xl flex-shrink-0">
@@ -193,15 +211,15 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
                     Medições Meteorológicas Indisponíveis para a Estação Vinculada
                   </h3>
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    HTTP 204 / Sem Amostra Local
+                    Sem medições disponíveis
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed">
-                  A estação meteorológica mais próxima identificada via cálculo geodésico (Haversine) é{' '}
+                  A estação meteorológica selecionada é{' '}
                   <strong className="text-slate-900 dark:text-white">
                     {estacao?.codigo_estacao || '—'} ({estacao?.nome || '—'})
                   </strong>
-                  , a <strong>{estacao?.distancia_km.toFixed(1)} km</strong> do centroide de {municipio.nome} — {municipio.uf}. No entanto, ela não possui registros de temperatura para a janela de 7 dias selecionada.
+                  , a <strong>{estacao?.distancia_km.toFixed(1)} km</strong> do centroide de {municipio.nome} — {municipio.uf}. Não foram obtidas medições para esta consulta. Isso não significa que a estação não tenha registros no INMET.
                 </p>
                 <div className="p-3 rounded-lg bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900/50 text-xs text-teal-950 dark:text-teal-200">
                   <strong className="font-bold">Postura Acadêmica e Integridade dos Dados:</strong> O TermoCuida não inventa temperaturas, não projeta estimativas e não substitui medições inexistentes por zero. A ausência de leituras no INMET é informada fielmente ao usuário.

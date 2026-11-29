@@ -68,7 +68,7 @@ export const App: React.FC = () => {
   const [carregandoLista, setCarregandoLista] = useState(true);
   const [erroLista, setErroLista] = useState<string | null>(null);
 
-  const [codigoSelecionado, setCodigoSelecionado] = useState<number>(3304557);
+  const [codigoSelecionado, setCodigoSelecionado] = useState<number>(3303203);
   const [estacaoOverride, setEstacaoOverride] = useState<string | undefined>(undefined);
   const [painel, setPainel] = useState<PainelResponse | null>(null);
   const [carregandoPainel, setCarregandoPainel] = useState(false);
@@ -371,6 +371,8 @@ export const App: React.FC = () => {
               municipio={painel?.municipio ?? null}
               estacao={painel?.estacao ?? null}
               temperaturas={painel?.temperaturas ?? null}
+              estacaoAutomatica={painel?.estacao_automatica ?? null}
+              onOpenDemo={() => { setUfSelecionada('RJ'); setCodigoSelecionado(3303203); setEstacaoOverride(undefined); }}
               estacoesProximas={painel?.estacoes_proximas ?? []}
               onSelectEstacaoProxima={(cod) => setEstacaoOverride(cod)}
               carregando={carregandoPainel}
