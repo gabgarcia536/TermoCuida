@@ -246,7 +246,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
         <div className="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
           <div>
             <strong>Fonte Oficial:</strong> {temperaturas.fonte || 'INMET — Tabela de Dados'} |{' '}
-            <strong>Data da Leitura:</strong> {temperaturas.data_referencia || '2026-11-28'}
+            <strong>Data de referência das medições:</strong> {temperaturas.data_referencia || 'Sem medições'}
           </div>
           <a
             href="https://tempo.inmet.gov.br/TabelaEstacoes/"
