@@ -62,7 +62,6 @@ const REFERENCIAS_CIENTIFICAS: ReferenciaCientifica[] = [
 ];
 
 export const BibliographicReferences: React.FC = () => (
-  {/* Seção Estruturada de Referências Científicas e Normativas Oficiais */}
   <div className="dash-card">
     <div className="flex items-center gap-2 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
       <BookOpen className="w-5 h-5 text-teal-600 dark:text-emerald-400" />
