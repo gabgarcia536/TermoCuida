@@ -1,0 +1,178 @@
+import { Router } from 'express';
+import { env } from '../config/env.js';
+import { checkDatabaseHealth } from '../db/supabaseClient.js';
+import { loadAlertaConfig } from '../services/alertaService.js';
+import { loadSampleIndex } from '../services/fallbackService.js';
+import { getEstados, getMunicipioComEstacao, getMunicipiosByUf } from '../services/ibgeService.js';
+import { getPopulacaoIdosa } from '../services/populacaoService.js';
+import { getHistoricoAnualEstacao, getTemperaturasEstacao } from '../services/temperaturaService.js';
+
+export function createApiRouter() {
+  const router = Router();
+
+  router.get('/health', async (_req, res) => {
+    const [banco, alerta] = await Promise.all([
+      checkDatabaseHealth(),
+      loadAlertaConfig().catch(() => null),
+    ]);
+    res.json({
+      ok: true,
+      sistema: 'TermoCuida',
+      banco,
+      inmet_token_configurado: Boolean(env.inmetApiToken),
+      alerta_config: alerta,
+    });
+  });
+
+  router.get('/estados', async (_req, res) => {
+    const data = await getEstados();
+    res.json(data);
+  });
+
+  router.get('/municipios', async (req, res) => {
+    const uf = req.query.uf || 'RJ';
+    const forceOffline = req.query.offline === '1';
+    const data = await getMunicipiosByUf(uf, { forceOffline });
+    if (!data.ok) {
+      return res.status(data.status || 400).json(data);
+    }
+    return res.json(data);
+  });
+
+  router.get('/municipios/:codigoIbge/estacao', async (req, res) => {
+    const forceOffline = req.query.offline === '1';
+    const data = await getMunicipioComEstacao(req.params.codigoIbge, { forceOffline });
+    if (!data.ok) {
+      return res.status(data.status || 400).json(data);
+    }
+    return res.json(data);
+  });
+
+  router.get('/municipios/:codigoIbge/temperaturas', async (req, res) => {
+    const forceOffline = req.query.offline === '1';
+    const estacaoRes = await getMunicipioComEstacao(req.params.codigoIbge, { forceOffline });
+    if (!estacaoRes.ok) {
+      return res.status(estacaoRes.status || 400).json(estacaoRes);
+    }
+    if (!estacaoRes.estacao) {
+      return res.json({
+        ok: true,
+        disponivel: false,
+        erro: 'Nenhuma estação operante com coordenadas válidas foi encontrada para este município.',
+      });
+    }
+    const tempRes = await getTemperaturasEstacao(estacaoRes.estacao.codigo_estacao, { forceOffline });
+    return res.json({
+      ...tempRes,
+      municipio: estacaoRes.municipio,
+      estacao: estacaoRes.estacao,
+    });
+  });
+
+  router.get('/municipios/:codigoIbge/populacao', async (req, res) => {
+    const forceOffline = req.query.offline === '1';
+    const data = await getPopulacaoIdosa(req.params.codigoIbge, { forceOffline });
+    if (!data.ok) {
+      return res.status(data.status || 400).json(data);
+    }
+    return res.json(data);
+  });
+
+  router.get('/municipios/:codigoIbge/historico-anual', async (req, res) => {
+    const forceOffline = req.query.offline === '1';
+    const estacaoRes = await getMunicipioComEstacao(req.params.codigoIbge, { forceOffline });
+    if (!estacaoRes.ok) {
+      return res.status(estacaoRes.status || 400).json(estacaoRes);
+    }
+    if (!estacaoRes.estacao) {
+      return res.json({ ok: true, disponivel: false, anos: [], erro: 'Estação não identificada.' });
+    }
+    const histRes = await getHistoricoAnualEstacao(estacaoRes.estacao.codigo_estacao);
+    return res.json({
+      ...histRes,
+      municipio: estacaoRes.municipio,
+      estacao: estacaoRes.estacao,
+    });
+  });
+
+  router.get('/municipios/:codigoIbge/painel', async (req, res) => {
+    const forceOffline = req.query.offline === '1';
+    const estacaoOverride = req.query.estacao ? String(req.query.estacao).trim().toUpperCase() : null;
+    const estacaoRes = await getMunicipioComEstacao(req.params.codigoIbge, { forceOffline });
+    if (!estacaoRes.ok) {
+      return res.status(estacaoRes.status || 400).json(estacaoRes);
+    }
+
+    const estacaoSelecionada =
+      (estacaoOverride &&
+        estacaoRes.estacoes_proximas?.find((e) => e.codigo_estacao === estacaoOverride)) ||
+      estacaoRes.estacao;
+
+    const [temperaturas, populacao, historicoAnual] = await Promise.all([
+      estacaoSelecionada
+        ? getTemperaturasEstacao(estacaoSelecionada.codigo_estacao, { forceOffline })
+        : Promise.resolve({ ok: true, disponivel: false, serie_7_dias: [], erro: 'Sem estação associada.' }),
+      getPopulacaoIdosa(req.params.codigoIbge, { forceOffline }),
+      estacaoSelecionada
+        ? getHistoricoAnualEstacao(estacaoSelecionada.codigo_estacao)
+        : Promise.resolve({ ok: true, disponivel: false, anos: [] }),
+    ]);
+
+    return res.json({
+      ok: true,
+      municipio: estacaoRes.municipio,
+      estacao: estacaoSelecionada,
+      estacao_automatica: estacaoRes.estacao,
+      estacoes_proximas: estacaoRes.estacoes_proximas || [],
+      temperaturas,
+      populacao,
+      historico_anual: historicoAnual,
+    });
+  });
+
+  router.get('/sobre', async (_req, res) => {
+    const [alerta, amostras] = await Promise.all([
+      loadAlertaConfig().catch(() => null),
+      loadSampleIndex().catch(() => null),
+    ]);
+    res.json({
+      ok: true,
+      alerta_config: alerta,
+      amostras,
+      fontes_oficiais: [
+        {
+          nome: 'INMET — Estações Automáticas',
+          url: 'https://apitempo.inmet.gov.br/estacoes/T',
+          acesso: 'Público (JSON)',
+        },
+        {
+          nome: 'INMET — Medições por Estação e Período',
+          url: 'https://apitempo.inmet.gov.br/token/estacao/{inicio}/{fim}/{codigo}/{token}',
+          acesso: 'Restrito por token (rota pública sem token retorna HTTP 204)',
+        },
+        {
+          nome: 'INMET — Tabela de Dados das Estações (amostra exportada)',
+          url: 'https://tempo.inmet.gov.br/TabelaEstacoes/',
+          acesso: 'Portal web oficial',
+        },
+        {
+          nome: 'IBGE — API de Localidades',
+          url: 'https://servicodados.ibge.gov.br/api/v1/localidades/estados',
+          acesso: 'Público (JSON)',
+        },
+        {
+          nome: 'IBGE — API de Malhas Territoriais (Centroides Municipais)',
+          url: 'https://servicodados.ibge.gov.br/api/v3/malhas/municipios/{codigo}/metadados',
+          acesso: 'Público (JSON)',
+        },
+        {
+          nome: 'IBGE — Censo Demográfico 2022 (Agregado 9514)',
+          url: 'https://servicodados.ibge.gov.br/api/v3/agregados/9514/metadados',
+          acesso: 'Público (JSON)',
+        },
+      ],
+    });
+  });
+
+  return router;
+}
