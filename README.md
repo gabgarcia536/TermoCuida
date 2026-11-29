@@ -194,7 +194,10 @@ O desafio extra apresenta a quantidade de dias em episódios confirmados por ano
 
 ## 9. Prompts Utilizados e Correções Realizadas
 
-- **Prompt base:** Especificação acadêmica do projeto TermoCuida (validação prévia de endpoints, banco existente no Supabase, Plano B obrigatório com amostras reais, 7 telas do MVP, acessibilidade AA, privacidade sem login e testes).
+Gabriel Garcia responde pelos dados, pelo servidor e pela regra de alerta. Pietro Monteiro responde pela interface, pela acessibilidade e pelo modo cuidador. A dupla compartilha a revisão dos resultados e da documentação. [Divisão de responsabilidades e evidências](docs/prompts-e-contribuicoes.md).
+
+A dupla utilizou o Google Antigravity em duas etapas. O primeiro prompt especificou o TermoCuida e pediu a validação das fontes. O segundo autorizou a integração com o banco existente e o plano de contingência para a ausência de token do INMET. [Prompts originais completos](docs/prompts-antigravity.md).
+
 - **Correções realizadas durante o desenvolvimento:**
   1. **Validação do endpoint de temperatura do INMET:** testes reais mostraram `HTTP 204` sem token em `/estacao/{inicio}/{fim}/{codigo}` e `HTTP 200 "CHAVE INVÁLIDA!"` em `/token/estacao/...`; implementou-se suporte opcional a `INMET_API_TOKEN` no servidor com acionamento automático do Plano B.
   2. **Coordenadas municipais:** o arquivo `municipios_ibge.json` não trazia latitude/longitude; integrou-se a API oficial de Malhas v3 do IBGE (`centroide`) com amostra real em `data/malhas_rj_ibge.json`.

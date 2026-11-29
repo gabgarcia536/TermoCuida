@@ -1,5 +1,18 @@
 # Prompts e contribuições no TermoCuida
 
+## Equipe e responsabilidades
+
+| Integrante | Responsabilidade atribuída | Verificação sob sua responsabilidade |
+|---|---|---|
+| Gabriel Garcia | Dados e servidor. Integração do INMET e do IBGE, tabelas do Supabase, associação entre município e estação, regra de alerta e acervo para falhas de consulta. | Conferir a estação de Alegre (ES) para Varre-Sai (RJ), reproduzir um caso de três máximas consecutivas e verificar a interrupção da sequência quando falta uma medição. |
+| Pietro Monteiro | Interface e acessibilidade. Seleção de município, gráfico semanal e tabela equivalente, população idosa, orientações de saúde e checklist local. | Percorrer as telas por teclado no celular e no computador, verificar o aviso e a data do acervo, conferir os dois temas e testar a persistência do checklist após recarregar a página. |
+
+A revisão cruzada fica a cargo dos dois integrantes. Gabriel confere os valores que aparecem na interface e Pietro compara os resultados do painel com os exemplos documentados da API.
+
+## Prompts utilizados no Antigravity
+
+A dupla informou dois prompts originais. O primeiro definiu o sistema e pediu a validação das fontes antes da implementação. O segundo autorizou a continuidade com o Supabase existente, o token do INMET em variável de ambiente e o uso das amostras reais após a resposta HTTP 204. O limite térmico ficou pendente de fundamentação nessa etapa. [Ler os dois prompts na íntegra](prompts-antigravity.md).
+
 ## Revisões solicitadas no ChatGPT
 
 | Prompt enviado | Problema encontrado e resultado | Evidência no GitHub |
@@ -11,8 +24,8 @@
 
 ## Desenvolvimento inicial
 
-O registro de execução do projeto contém a criação da API, das telas e dos testes, além das verificações de compilação e das consultas locais. A sequência também pode ser conferida nos commits de [estrutura e amostras](https://github.com/gabgarcia536/TermoCuida/commit/73f8322), [servidor](https://github.com/gabgarcia536/TermoCuida/commit/d377bed), [interface](https://github.com/gabgarcia536/TermoCuida/commit/e611a1f) e [testes e README](https://github.com/gabgarcia536/TermoCuida/commit/ad6f8b3). A transcrição dos prompts originais dessa etapa ainda depende dos registros dos integrantes.
+O registro de execução do projeto contém a criação da API, das telas e dos testes, além das verificações de compilação e das consultas locais. A sequência também pode ser conferida nos commits de [estrutura e amostras](https://github.com/gabgarcia536/TermoCuida/commit/73f8322), [servidor](https://github.com/gabgarcia536/TermoCuida/commit/d377bed), [interface](https://github.com/gabgarcia536/TermoCuida/commit/e611a1f) e [testes e README](https://github.com/gabgarcia536/TermoCuida/commit/ad6f8b3).
 
-## Participação individual
+## Autoria no GitHub
 
-O histórico público da branch principal registra os commits de desenvolvimento sob a conta [gabgarcia536](https://github.com/gabgarcia536). A identificação dos dois integrantes e a divisão das tarefas dependem de confirmação da dupla. Os commits vinculados acima documentam a evolução do projeto.
+Os commits de desenvolvimento consultados na branch principal estão registrados na conta [gabgarcia536](https://github.com/gabgarcia536). A tabela acima define a responsabilidade de cada integrante pelo projeto. A autoria individual de alterações anteriores só pode ser confirmada por evidência específica de cada integrante.
