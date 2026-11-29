@@ -8,6 +8,7 @@ import {
   Layers,
   AlertTriangle
 } from 'lucide-react';
+import { BibliographicReferences } from './BibliographicReferences';
 import type { SobreResponse } from '../types/api';
 
 interface AboutDataProps {
@@ -40,10 +41,10 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
               </span>
             </div>
             <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
-              Sobre os Dados, Integrações Oficiais & Limitações
+              Sobre os Dados e Referências
             </h2>
             <p className="card-subtitle">
-              Documentação técnica das fontes de vigilância, regras de negócio e funcionamento do Plano B
+              Fontes oficiais, metodologia, Plano B, limitações e referências bibliográficas
             </p>
           </div>
         </div>
@@ -184,6 +185,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
           </div>
         )}
       </div>
+      <BibliographicReferences />
     </div>
   );
 };

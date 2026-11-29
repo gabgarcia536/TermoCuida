@@ -44,7 +44,7 @@ const NAVEGACAO: NavItemDef[] = [
   { id: 'cuidados', label: '4. Cuidados & Prevenção', icon: <HeartHandshake className="w-5 h-5 icon" /> },
   { id: 'cuidador', label: '5. Modo Cuidador', icon: <CheckSquare className="w-5 h-5 icon" />, badge: 'Local' },
   { id: 'historico', label: '6. Histórico Anual', icon: <History className="w-5 h-5 icon" /> },
-  { id: 'sobre', label: '7. Sobre os Dados', icon: <FileText className="w-5 h-5 icon" /> },
+  { id: 'sobre', label: '7. Sobre os Dados e Referências', icon: <FileText className="w-5 h-5 icon" /> },
 ];
 
 export const App: React.FC = () => {
@@ -377,7 +377,7 @@ export const App: React.FC = () => {
             />
           )}
 
-          {abaAtiva === 'cuidados' && <PreventionGuide />}
+          {abaAtiva === 'cuidados' && <PreventionGuide onOpenReferences={() => { setAbaAtiva('sobre'); setSidebarAberta(false); }} />}
 
           {abaAtiva === 'cuidador' && <CaregiverChecklist />}
 
