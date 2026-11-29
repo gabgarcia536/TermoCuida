@@ -240,17 +240,9 @@ export const ElderlyPopulation: React.FC<ElderlyPopulationProps> = ({
                   <div className="lg:max-w-xs p-3.5 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 leading-relaxed shadow-sm">
                     <div className="font-bold text-slate-800 dark:text-white mb-1 flex items-center gap-1.5">
                       <PieIcon className="w-4 h-4 text-teal-600 dark:text-emerald-400" />
-                      Índice de Envelhecimento Censitário
+                      Proporção de pessoas idosas
                     </div>
-                    {populacao.proporcao_idosos && populacao.proporcao_idosos > 15 ? (
-                      <p>
-                        Este município apresenta proporção de idosos acima da média histórica nacional, exigindo atenção prioritária para protocolos comunitários de vigilância em calor extremo.
-                      </p>
-                    ) : (
-                      <p>
-                        Os dados do Censo 2022 mostram a distribuição da população que demanda medidas preventivas ativas em episódios de temperaturas anômalas.
-                      </p>
-                    )}
+                    <p>Percentual de moradores com 60 anos ou mais no Censo 2022. Não mede risco individual nem confirma exposição ao calor.</p>
                   </div>
                 </div>
 
@@ -284,7 +276,7 @@ export const ElderlyPopulation: React.FC<ElderlyPopulationProps> = ({
                   Estratificação Censitária das Faixas Etárias de 60+ Anos
                 </h3>
 
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto shadow-sm">
                   <table className="w-full text-left text-sm" aria-label="Estratificação de idosos por faixas de idade">
                     <thead className="bg-slate-50 dark:bg-slate-900 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
                       <tr>
@@ -335,7 +327,7 @@ export const ElderlyPopulation: React.FC<ElderlyPopulationProps> = ({
         <div className="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
           <div>
             <strong>Fonte Oficial:</strong> IBGE — Censo Demográfico 2022 (Agregado 9514 / Variável 93) |{' '}
-            <strong>Data Coleta:</strong> {populacao.data_referencia || '2026-11-28'}
+            <strong>Data Coleta:</strong> {populacao.data_referencia || 'Não informada'}
           </div>
           <a
             href="https://sidra.ibge.gov.br/tabela/9514"

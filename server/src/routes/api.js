@@ -143,32 +143,37 @@ export function createApiRouter() {
         {
           nome: 'INMET — Estações Automáticas',
           url: 'https://apitempo.inmet.gov.br/estacoes/T',
-          acesso: 'Público (JSON)',
+          acesso: 'A — público (JSON)',
         },
         {
           nome: 'INMET — Medições por Estação e Período',
           url: 'https://apitempo.inmet.gov.br/token/estacao/{inicio}/{fim}/{codigo}/{token}',
-          acesso: 'Restrito por token (rota pública sem token retorna HTTP 204)',
+          acesso: 'B — rota autenticada não validada; rota pública retornou 204',
         },
         {
           nome: 'INMET — Tabela de Dados das Estações (amostra exportada)',
           url: 'https://tempo.inmet.gov.br/TabelaEstacoes/',
-          acesso: 'Portal web oficial',
+          acesso: 'C — exportação manual de dados públicos',
+        },
+        {
+          nome: 'INMET — Normais climatológicas 1991–2020 (TMAX)',
+          url: 'https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx',
+          acesso: 'C — planilha pública',
         },
         {
           nome: 'IBGE — API de Localidades',
           url: 'https://servicodados.ibge.gov.br/api/v1/localidades/estados',
-          acesso: 'Público (JSON)',
+          acesso: 'A — público (JSON)',
         },
         {
           nome: 'IBGE — API de Malhas Territoriais (Centroides Municipais)',
           url: 'https://servicodados.ibge.gov.br/api/v3/malhas/municipios/{codigo}/metadados',
-          acesso: 'Público (JSON)',
+          acesso: 'A — público (JSON)',
         },
         {
           nome: 'IBGE — Censo Demográfico 2022 (Agregado 9514)',
           url: 'https://servicodados.ibge.gov.br/api/v3/agregados/9514/metadados',
-          acesso: 'Público (JSON)',
+          acesso: 'A — público (JSON)',
         },
       ],
     });

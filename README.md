@@ -28,16 +28,16 @@ O **TermoCuida** tem como objetivo:
 
 | Fonte | Endpoint / URL | Nível de acesso | Status observado |
 |---|---|---|---|
-| INMET — Estações automáticas | `https://apitempo.inmet.gov.br/estacoes/T` | Público (JSON) | HTTP 200 |
-| INMET — Medições por estação (público) | `https://apitempo.inmet.gov.br/estacao/{inicio}/{fim}/{codigo}` | Público | HTTP 204 (corpo vazio sem token) |
-| INMET — Medições por estação (autenticado) | `https://apitempo.inmet.gov.br/token/estacao/{inicio}/{fim}/{codigo}/{INMET_API_TOKEN}` | Restrito por token no servidor | HTTP 200 `"CHAVE INVÁLIDA!"` com chave inválida |
-| INMET — Tabela de Estações | `https://tempo.inmet.gov.br/TabelaEstacoes/` | Portal web oficial | Usado para exportação manual da amostra `A621` |
-| IBGE — Estados | `https://servicodados.ibge.gov.br/api/v1/localidades/estados` | Público (JSON) | HTTP 200 |
-| IBGE — Municípios por UF | `https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios` | Público (JSON) | HTTP 200 |
-| IBGE — Malhas (centroides municipais) | `https://servicodados.ibge.gov.br/api/v3/malhas/municipios/{codigo}/metadados` | Público (JSON) | HTTP 200 |
-| IBGE — Censo 2022 (metadados) | `https://servicodados.ibge.gov.br/api/v3/agregados/9514/metadados` | Público (JSON) | HTTP 200 |
-| IBGE — Censo 2022 (população 60+) | `https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6%5B{codigo}%5D&classificacao=2%5B6794%5D%7C287%5B100362,93095,93096,93097,93098,49108,49109,60040,60041,6653%5D%7C286%5B113635%5D` | Público (JSON) | HTTP 200 |
-| Ministério da Saúde | `https://www.gov.br/saude/pt-br` | Público (Web) | Orientações preventivas verificadas |
+| INMET — Estações automáticas | `https://apitempo.inmet.gov.br/estacoes/T` | A — REST pública (JSON) | HTTP 200 |
+| INMET — Medições por estação (público) | `https://apitempo.inmet.gov.br/estacao/{inicio}/{fim}/{codigo}` | A — rota pública testada | HTTP 204 (corpo vazio sem token) |
+| INMET — Medições por estação (autenticado) | `https://apitempo.inmet.gov.br/token/estacao/{inicio}/{fim}/{codigo}/{INMET_API_TOKEN}` | B — token; acesso ativo não confirmado | HTTP 200 `"CHAVE INVÁLIDA!"` com chave inválida |
+| INMET — Tabela de Estações | `https://tempo.inmet.gov.br/TabelaEstacoes/` | C — exportação manual | Usado para exportação manual da amostra `A621` |
+| IBGE — Estados | `https://servicodados.ibge.gov.br/api/v1/localidades/estados` | A — REST pública (JSON) | HTTP 200 |
+| IBGE — Municípios por UF | `https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios` | A — REST pública (JSON) | HTTP 200 |
+| IBGE — Malhas (centroides municipais) | `https://servicodados.ibge.gov.br/api/v3/malhas/municipios/{codigo}/metadados` | A — REST pública (JSON) | HTTP 200 |
+| IBGE — Censo 2022 (metadados) | `https://servicodados.ibge.gov.br/api/v3/agregados/9514/metadados` | A — REST pública (JSON) | HTTP 200 |
+| IBGE — Censo 2022 (população 60+) | `https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6%5B{codigo}%5D&classificacao=2%5B6794%5D%7C287%5B100362,93095,93096,93097,93098,49108,49109,60040,60041,6653%5D%7C286%5B113635%5D` | A — REST pública (JSON) | HTTP 200 |
+| Ministério da Saúde | `https://www.gov.br/saude/pt-br` | Fonte textual pública (não API) | Orientações preventivas; fontes específicas abaixo |
 
 ### Exemplos reais de respostas observadas
 
@@ -165,7 +165,7 @@ npm test
 
 ---
 
-## 6. Funcionamento do Plano B (Modo Offline)
+## 7. Funcionamento do Plano B (Modo Offline)
 
 1. A pasta `data/` contém amostras reais indexadas por `data/amostra.json`:
    - `estacoes_inmet.json` (665 estações)
@@ -180,7 +180,7 @@ npm test
 
 ---
 
-## 7. Regra de Alerta e Limitações
+## 8. Regra de Alerta e Limitações
 
 - A regra de alerta é configurável em `config/alerta.json` (`validado`, `limite_temperatura_c`, `dias_consecutivos`).
 - A configuração de demonstração utiliza um limiar regional provisório de **33,45 °C**, restrito à estação A621 e a séries inteiramente de novembro: média aritmética simples das 11 normais de novembro do RJ (1991–2020), 28,44545… °C, acrescida de 5 °C. Os valores originais estão em [data/normais_rj_novembro.json](data/normais_rj_novembro.json), extraídos da aba TMAX, coluna N, da [planilha oficial](https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx). A621 não consta na planilha. O valor é uma comparação regional exploratória, não uma normal da estação, não foi validado clinicamente e não é um aviso oficial do INMET.
@@ -193,7 +193,7 @@ npm test
 
 ---
 
-## 8. Prompts Utilizados e Correções Realizadas
+## 9. Prompts Utilizados e Correções Realizadas
 
 - **Prompt base:** Especificação acadêmica do projeto TermoCuida (validação prévia de endpoints, banco existente no Supabase, Plano B obrigatório com amostras reais, 7 telas do MVP, acessibilidade AA, privacidade sem login e testes).
 - **Correções realizadas durante o desenvolvimento:**
@@ -207,3 +207,24 @@ npm test
 Importe o repositório na raiz (não em `web/`). A configuração `vercel.json` instala as dependências com os lockfiles existentes, executa os testes, compila o React e encaminha as rotas `/api/*` a uma função Node que reutiliza o Express. As amostras JSON e a configuração do indicador são incluídas na função; o banco persistente continua sendo o Supabase. O cache de uma hora em memória é por instância da função e pode ser descartado pela hospedagem.
 
 Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambiente do projeto Vercel (Production). Nunca publique o arquivo `.env`. `INMET_API_TOKEN` permanece opcional até ser obtido. Após o deploy, confira `/api/health` e `/api/municipios/3303203/painel`; confirme a conexão com o banco e teste as sete telas. O limite regional de demonstração não é aviso oficial.
+
+
+## Auditoria de entrega — 29/11/2026
+
+- Site: https://termocuida.vercel.app . API: /api/health . Repositório: https://github.com/gabgarcia536/TermoCuida .
+- PostgreSQL/Supabase foi escolhido por persistência entre deploys e instâncias serverless, integridade relacional (PK/FK) e acesso por credencial exclusiva do servidor. Scripts: [estrutura](termocuida_banco_sql/estrutura.sql) e [carga real](termocuida_banco_sql/carga_real.sql).
+- Níveis conforme o enunciado: A = REST sem cadastro, B = acesso com credencial, C = arquivos públicos/exportação. A rota autenticada do INMET ainda não foi validada com credencial ativa. A planilha de normais é nível C. Fontes bibliográficas não são APIs.
+- O catálogo `data/amostra.json` registra URLs, coleta, escopo e arquivos reais. Exemplos adicionais de respostas preservadas, em trechos: municípios RJ (UF 33): `[{"id":3300100,"nome":"Angra dos Reis",…}]` em `data/municipios_ibge.json`; malhas RJ (UF 33, intrarregiao=municipio): `[{"id":"3300100","centroide":{"longitude":-44.3856,"latitude":-22.9364},…}]` em `data/malhas_rj_ibge.json`; metadados agregado 9514: `{"id":9514,"nome":"População residente, por sexo, idade e forma de declaração da idade",…}` em `data/metadados_ibge.json`. As reticências indicam campos omitidos. A resposta observada da rota pública de temperatura foi HTTP 204, sem corpo; a amostra A621 foi exportada do portal para 21–27/11/2026 UTC, não dessa rota. A consulta de estados é registrada na tabela de endpoints, sem amostra integral específica preservada nesta versão.
+- A referência regional de novembro é restrita à demonstração retrospectiva da A621. Não é normal climatológica da estação, aviso oficial nem diagnóstico. O histórico anual está incompleto, portanto o desafio extra ainda não é atendido integralmente.
+- Revisão de interface: linguagem simples, foco visível, menu móvel com breakpoint consistente, alternativa em tabela, checklist apenas local. A conformidade WCAG AA integral ainda exige auditoria prática em navegador.
+- Os estudantes devem complementar o README com os prompts efetivamente utilizados por cada integrante e suas contribuições reais; não se deve atribuir autoria fictícia.
+
+### Referências de saúde revisadas
+
+- Ministério da Saúde. *Nota Técnica nº 38/2023-CACRIAD/COPID/CGACI/DGCI/SAPS/MS*. 2023. https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2023/nota-tecnica-conjunta-onda-calor.pdf/view (consulta: 29 nov. 2026).
+- Ministério da Saúde. *Ondas de calor*. s.d.. https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/o/ondas-de-calor (consulta: 29 nov. 2026).
+- Ministério da Saúde. *Insolação*. s.d.. https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/i/insolacao (consulta: 29 nov. 2026).
+- OMS — Escritório Regional para a Europa. *Heat and health in the WHO European Region: updated evidence for effective prevention*. 2021. https://www.who.int/europe/publications/i/item/9789289055406 (consulta: 29 nov. 2026).
+- Centers for Disease Control and Prevention (CDC). *Heat and Older Adults (Aged 65+)*. 2024. https://www.cdc.gov/extreme-heat/risk-factors/extreme-heat-and-older-adults-aged-65.html (consulta: 29 nov. 2026).
+- Centers for Disease Control and Prevention (CDC). *Heat and Medications – Guidance for Clinicians*. 2025. https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html (consulta: 29 nov. 2026).
+- Bouchama, A.; Knochel, J. P. — N Engl J Med, 346(25), 1978–1988. *Heat stroke*. 2002. https://pubmed.ncbi.nlm.nih.gov/12075060/ (consulta: 29 nov. 2026).

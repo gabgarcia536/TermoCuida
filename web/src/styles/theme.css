@@ -582,3 +582,24 @@ body.dark .skeleton {
     padding: 20px 14px 70px;
   }
 }
+
+/* Revisão de acessibilidade e telas pequenas */
+:focus-visible { outline: 3px solid #0F766E !important; outline-offset: 3px; }
+body.dark :focus-visible { outline-color: #5EEAD4 !important; }
+body.dark .text-slate-500, body.dark .text-slate-400 { color: #A8B8CC; }
+body.dark .metric-tile-title { color: #A8B8CC; }
+.nav-item.active { background: #0F766E; }
+@media (max-width: 900px) {
+  .sidebar { visibility: hidden; }
+  .sidebar.mobile-open { visibility: visible; }
+  .header-left { min-width: 0; }
+  .current-status-chip { min-width: 0; max-width: 100%; padding: 6px 8px; }
+  .current-status-chip .truncate { min-width: 0; max-width: 100%; }
+  .header-right { flex-shrink: 0; }
+  .top-header { gap: 8px; padding: 0 10px; }
+  .dashboard-main { padding: 16px 12px 100px; }
+  .dash-card { padding: 16px; min-width: 0; }
+  .samu-footer { flex-wrap: wrap; gap: 4px; padding: 8px; text-align: center; font-size: .8rem; }
+  .samu-badge { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

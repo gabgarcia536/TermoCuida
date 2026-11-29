@@ -12,53 +12,61 @@ interface ReferenciaCientifica {
 
 const REFERENCIAS_CIENTIFICAS: ReferenciaCientifica[] = [
   {
-    titulo: 'Guia para a Elaboração de Planos de Contingência para Ondas de Calor e Saúde da População',
-    instituicao: 'Ministério da Saúde do Brasil — Secretaria de Vigilância em Saúde e Ambiente (SVSA / DVSAT)',
-    ano: '2024',
-    descricao: 'Diretrizes oficiais brasileiras de resposta do SUS para proteção de grupos vulneráveis e vigilância ambiental em episódios de calor extremo.',
-    link: 'https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/o/ondas-de-calor',
-    tipo: 'Diretriz Governamental / SUS',
+    "titulo": "Nota Técnica nº 38/2023-CACRIAD/COPID/CGACI/DGCI/SAPS/MS",
+    "instituicao": "Ministério da Saúde",
+    "ano": "2023",
+    "descricao": "Atenção à saúde da criança e da pessoa idosa no período de ondas de calor.",
+    "link": "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2023/nota-tecnica-conjunta-onda-calor.pdf/view",
+    "tipo": "Nota técnica"
   },
   {
-    titulo: 'Heat and Health in the WHO European Region: updated guidance for action',
-    instituicao: 'Organização Mundial da Saúde (OMS / WHO) & World Meteorological Organization (WMO)',
-    ano: '2021',
-    descricao: 'Guia global sobre impactos fisiopatológicos do estresse térmico na população idosa, sistemas de aviso precoce e protocolos de climatização.',
-    link: 'https://www.who.int/publications/i/item/9789289055442',
-    tipo: 'Diretriz Internacional (OMS/WMO)',
+    "titulo": "Ondas de calor",
+    "instituicao": "Ministério da Saúde",
+    "ano": "s.d.",
+    "descricao": "Prevenção de agravos relacionados ao calor.",
+    "link": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/o/ondas-de-calor",
+    "tipo": "Saúde pública"
   },
   {
-    titulo: 'Orientações Clínicas e Cuidados com Idosos em Períodos de Calor Extremo',
-    instituicao: 'Sociedade Brasileira de Geriatria e Gerontologia (SBGG)',
-    ano: '2023/2024',
-    descricao: 'Recomendações geriátricas práticas sobre hipodipsia, ajuste de farmacoterapia crônica, vigilância de cuidadores e prevenção de insolação.',
-    link: 'https://sbgg.org.br/',
-    tipo: 'Sociedade Médica Especializada',
+    "titulo": "Insolação",
+    "instituicao": "Ministério da Saúde",
+    "ano": "s.d.",
+    "descricao": "Sinais de alerta, prevenção e necessidade de atendimento imediato.",
+    "link": "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/i/insolacao",
+    "tipo": "Saúde pública"
   },
   {
-    titulo: 'Heat Stroke (Review Article)',
-    instituicao: 'The New England Journal of Medicine (Bouchama, A. & Knochel, J. P.)',
-    ano: 'NEJM, 346:1978-1988',
-    descricao: 'Artigo seminal sobre fisiopatologia da insolação clássica versus por esforço, mecanismos de citotoxicidade térmica e manejo de resfriamento corporal.',
-    link: 'https://doi.org/10.1056/NEJMra011089',
-    tipo: 'Publicação Científica Indexada (NEJM)',
+    "titulo": "Heat and health in the WHO European Region: updated evidence for effective prevention",
+    "instituicao": "OMS — Escritório Regional para a Europa",
+    "ano": "2021",
+    "descricao": "Evidências para prevenção dos efeitos do calor sobre a saúde.",
+    "link": "https://www.who.int/europe/publications/i/item/9789289055406",
+    "tipo": "Publicação técnica"
   },
   {
-    titulo: 'Protocolos de Intervenção para o SAMU 192 — Atendimento Pré-Hospitalar Móvel',
-    instituicao: 'Ministério da Saúde do Brasil — Portaria GM/MS nº 2.048/2002',
-    ano: 'Edição Atualizada',
-    descricao: 'Protocolo nacional de atendimento pré-hospitalar móvel para hipertermia maligna, insolação, síncope e choque em pacientes geriátricos.',
-    link: 'https://bvsms.saude.gov.br/bvs/saudelegis/gm/2002/prt2048_05_11_2002.html',
-    tipo: 'Protocolo Clínico Regulamentado',
+    "titulo": "Heat and Older Adults (Aged 65+)",
+    "instituicao": "Centers for Disease Control and Prevention (CDC)",
+    "ano": "2024",
+    "descricao": "Orientações para idosos e cuidadores; o recorte de 65+ da fonte não altera a definição brasileira de 60+ usada no painel.",
+    "link": "https://www.cdc.gov/extreme-heat/risk-factors/extreme-heat-and-older-adults-aged-65.html",
+    "tipo": "Saúde pública"
   },
   {
-    titulo: 'Heat Stress in Older Adults: Prevention and Management Strategies',
-    instituicao: 'Centers for Disease Control and Prevention (CDC / NIOSH)',
-    ano: '2023',
-    descricao: 'Evidências sobre declínio na resposta autonômica ao calor, riscos de hipertermia domiciliar em idosos isolados e estratégias de monitoramento comunitário.',
-    link: 'https://www.cdc.gov/extreme-heat/prevention/older-adults.html',
-    tipo: 'Agência de Saúde Pública (CDC)',
+    "titulo": "Heat and Medications – Guidance for Clinicians",
+    "instituicao": "Centers for Disease Control and Prevention (CDC)",
+    "ano": "2025",
+    "descricao": "Interações entre medicamentos e calor; ajustes devem ser individualizados por profissionais.",
+    "link": "https://www.cdc.gov/heat-health/hcp/clinical-guidance/heat-and-medications-guidance-for-clinicians.html",
+    "tipo": "Orientação clínica"
   },
+  {
+    "titulo": "Heat stroke",
+    "instituicao": "Bouchama, A.; Knochel, J. P. — N Engl J Med, 346(25), 1978–1988",
+    "ano": "2002",
+    "descricao": "Artigo de revisão. DOI: 10.1056/NEJMra011089; PMID: 12075060.",
+    "link": "https://pubmed.ncbi.nlm.nih.gov/12075060/",
+    "tipo": "Artigo científico"
+  }
 ];
 
 export const BibliographicReferences: React.FC = () => (
@@ -66,7 +74,7 @@ export const BibliographicReferences: React.FC = () => (
     <div className="flex items-center gap-2 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
       <BookOpen className="w-5 h-5 text-teal-600 dark:text-emerald-400" />
       <h3 className="text-base font-bold text-slate-900 dark:text-white">
-        Base Bibliográfica e Referências Normativas Oficiais
+        Base bibliográfica e fontes de saúde
       </h3>
     </div>
     <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
@@ -100,6 +108,7 @@ export const BibliographicReferences: React.FC = () => (
           <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800">
             <a
               href={ref.link}
+              aria-label={`Acessar fonte: ${ref.titulo} (nova aba)`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-600 dark:text-emerald-400 hover:underline"

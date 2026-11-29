@@ -82,11 +82,11 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
-                        {f.nome.includes('INMET')
-                          ? 'Série de temperatura máxima/mínima e catálogo de estações'
+                        {f.nome.includes('Estações Automáticas') ? 'Catálogo de estações e situação operacional' : f.nome.includes('Normais') ? 'Referência climatológica regional provisória' : f.nome.includes('INMET')
+                          ? 'Medições meteorológicas por estação e período'
                           : f.nome.includes('Malhas')
                           ? 'Centroides de latitude/longitude para georreferenciamento'
-                          : 'Censo 2022: soma de faixas de 60+ anos'}
+                          : f.nome.includes('Localidades') ? 'Lista de estados e municípios' : 'Censo 2022: soma de faixas de 60+ anos'}
                       </td>
                     </tr>
                   ))}
@@ -140,7 +140,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
             </p>
             <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1 pl-4 list-disc">
               <li>Consulta primeiro os dados históricos gravados no banco PostgreSQL (Supabase).</li>
-              <li>Em caso de falha de conexão com o banco, carrega as amostras reais na pasta <code>data/</code>.</li>
+              <li>Se o banco não estiver disponível ou não contiver a informação, carrega as amostras reais na pasta <code>data/</code>.</li>
               <li>Exibe o banner explícito <code>"Dados de [data] (modo offline)."</code>.</li>
               <li><strong>Jamais substitui</strong> municípios sem dados locais por dados de outro município.</li>
             </ul>
@@ -153,7 +153,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
             </h4>
             <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 pl-4 list-disc leading-relaxed">
               <li>
-                <strong>Acesso ao INMET:</strong> O catálogo de estações é 100% aberto; porém, medições diárias por período exigem token individual em <code>INMET_API_TOKEN</code> (sem token, a rota pública retorna HTTP 204).
+                <strong>Acesso ao INMET:</strong> O catálogo de estações respondeu sem chave. A rota pública de medições retornou HTTP 204 nos testes; a rota autenticada não foi validada com uma chave ativa em <code>INMET_API_TOKEN</code> (sem token, a rota pública retorna HTTP 204).
               </li>
               <li>
                 <strong>Cobertura Local:</strong> A amostra offline do INMET cobre a estação A621 (Vila Militar - RJ), entre 21/11/2026 e 27/11/2026.
@@ -185,6 +185,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
           </div>
         )}
       </div>
+      <p className="text-xs text-slate-600 dark:text-slate-300">Fontes: INMET, IBGE e referências de saúde abaixo. Revisão da documentação: 29/11/2026. As datas de coleta das amostras constam acima.</p>
       <BibliographicReferences />
     </div>
   );

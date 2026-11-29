@@ -52,7 +52,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
           Nenhum Município Selecionado
         </h3>
         <p className="text-sm max-w-md mx-auto mt-1">
-          Acesse a primeira aba de navegação para escolher uma localidade e carregar os dados de temperatura em tempo real.
+          Acesse a primeira aba de navegação para escolher uma localidade e consultar as medições disponíveis.
         </p>
       </div>
     );
@@ -86,6 +86,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
       {/* Banner Principal de Risco Térmico */}
       <AlertBanner alerta={temperaturas.alerta} />
 
+      <div className="dash-card text-sm text-slate-700 dark:text-slate-200"><strong>Cuidados em dias quentes:</strong> beba água regularmente, respeite restrições de líquidos, fique em local fresco, evite sol intenso e observe sinais como tontura, fraqueza e confusão. Em suspeita de insolação, ligue 192. Fonte: <a href="https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2023/nota-tecnica-conjunta-onda-calor.pdf/view" className="underline" target="_blank" rel="noreferrer">Ministério da Saúde (2023)</a>. Veja a aba Cuidados &amp; Prevenção.</div>
       {/* Identificação e Métricas Principais */}
       <div className="dash-card">
         <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 mb-6 border-b border-slate-100 dark:border-slate-800 gap-4">

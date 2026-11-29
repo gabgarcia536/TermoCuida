@@ -24,13 +24,13 @@ const ITENS_DIARIOS: ItemChecklist[] = [
     id: 'agua_manha',
     categoria: 'Hidratação',
     titulo: 'Oferta hídrica da manhã (8h às 12h)',
-    descricao: 'Oferecer água fresca ativamente a cada 1h30, respeitando eventual restrição hídrica prescrita.',
+    descricao: 'Oferecer água regularmente, mesmo sem sede, respeitando a orientação individual da equipe de saúde.',
   },
   {
     id: 'ventilacao',
     categoria: 'Ambiente',
     titulo: 'Controle de ventilação e sombra',
-    descricao: 'Abrir janelas no início do dia para renovar o ar; fechar cortinas nas janelas onde o sol incide diretamente.',
+    descricao: 'Ventilar quando o ar externo estiver mais fresco e fechar cortinas nas janelas onde bate sol.',
   },
   {
     id: 'vestuario',
@@ -41,14 +41,14 @@ const ITENS_DIARIOS: ItemChecklist[] = [
   {
     id: 'evitar_sol',
     categoria: 'Proteção Solar',
-    titulo: 'Isolamento térmico nos horários críticos (10h às 16h)',
+    titulo: 'Evitar exposição ao sol nos horários mais quentes',
     descricao: 'Suspender passeios ou permanência ao ar livre nos horários de pico solar e radiação ultravioleta.',
   },
   {
     id: 'agua_tarde',
     categoria: 'Hidratação',
     titulo: 'Oferta hídrica da tarde (13h às 18h)',
-    descricao: 'Oferecer água, água de coco ou frutas ricas em água (melancia, melão, laranja) no período vespertino.',
+    descricao: 'Oferecer água regularmente à tarde, respeitando eventuais restrições de líquidos.',
   },
   {
     id: 'sinais_alerta',
@@ -60,7 +60,7 @@ const ITENS_DIARIOS: ItemChecklist[] = [
     id: 'medicamentos',
     categoria: 'Segurança',
     titulo: 'Armazenamento seguro de medicamentos',
-    descricao: 'Conferir se remédios de uso contínuo (anti-hipertensivos, insulina) estão abrigados do calor e sol.',
+    descricao: 'Conferir se os medicamentos estão armazenados conforme a bula e a orientação do farmacêutico.',
   },
 ];
 
@@ -73,7 +73,7 @@ function getTodayKey(): string {
 }
 
 export const CaregiverChecklist: React.FC = () => {
-  const hoje = getTodayKey();
+  const [hoje, setHoje] = useState(getTodayKey);
   const [marcados, setMarcados] = useState<Record<string, boolean>>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -96,6 +96,16 @@ export const CaregiverChecklist: React.FC = () => {
     }
   }, [hoje, marcados]);
 
+  useEffect(() => {
+    const verificarDia = () => {
+      const atual = getTodayKey();
+      if (atual !== hoje) { setMarcados({}); setHoje(atual); }
+    };
+    const timer = window.setInterval(verificarDia, 30000);
+    window.addEventListener('focus', verificarDia);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', verificarDia); };
+  }, [hoje]);
+
   const totalConcluidos = ITENS_DIARIOS.filter((item) => Boolean(marcados[item.id])).length;
   const percentual = Math.round((totalConcluidos / ITENS_DIARIOS.length) * 100);
 
@@ -115,7 +125,7 @@ export const CaregiverChecklist: React.FC = () => {
       <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-start gap-3.5">
         <ShieldCheck className="w-5 h-5 text-emerald-700 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
         <div className="text-sm text-emerald-950 dark:text-emerald-200 leading-relaxed">
-          <strong className="font-bold">Privacidade Absoluta (Armazenamento Local):</strong> Os itens marcados ficam gravados exclusivamente na memória deste navegador ({hoje}). Nenhuma informação sobre o cuidador ou o paciente é transmitida para a rede ou para o servidor.
+          <strong className="font-bold">Armazenamento local:</strong> Os itens marcados ficam gravados exclusivamente na memória deste navegador ({hoje}). Nenhuma informação sobre o cuidador ou o paciente é transmitida para a rede ou para o servidor.
         </div>
       </div>
 
@@ -234,7 +244,8 @@ export const CaregiverChecklist: React.FC = () => {
           })}
         </div>
 
-        <div className="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+        <p className="mt-4 text-xs text-slate-600 dark:text-slate-300">Fonte: <a className="underline" href="https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/notas-tecnicas/2023/nota-tecnica-conjunta-onda-calor.pdf/view" target="_blank" rel="noreferrer">Ministério da Saúde — Nota Técnica nº 38/2023</a>. Revisão: 29/11/2026. Checklist não substitui avaliação de saúde.</p>
+        <div className="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 flex flex-wrap gap-2 items-center justify-between">
           <span>Armazenado no navegador (localStorage)</span>
           <span className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" /> Reinicia automaticamente a cada novo dia

@@ -62,6 +62,15 @@
       "data_coleta": "2026-11-29",
       "registros": 92,
       "escopo": "Centroides oficiais dos 92 municípios do estado do Rio de Janeiro"
+    },
+    {
+      "id": "normais_rj_novembro",
+      "arquivo": "normais_rj_novembro.json",
+      "fonte": "INMET — Normais climatológicas 1991–2020",
+      "url": "https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx",
+      "data_coleta": "2026-11-29",
+      "registros": 11,
+      "escopo": "Referência regional exploratória de novembro; não é normal da estação A621"
     }
   ]
 }

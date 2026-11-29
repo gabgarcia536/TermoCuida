@@ -76,6 +76,7 @@ export const App: React.FC = () => {
 
   const [sobre, setSobre] = useState<SobreResponse | null>(null);
   const [carregandoSobre, setCarregandoSobre] = useState(false);
+  const [erroSobre, setErroSobre] = useState(false);
 
   // Controle de Modo Escuro no DOM
   useEffect(() => {
@@ -113,7 +114,7 @@ export const App: React.FC = () => {
       .then((res) => {
         if (ativo) setSobre(res);
       })
-      .catch(() => undefined)
+      .catch(() => { if (ativo) setErroSobre(true); })
       .finally(() => {
         if (ativo) setCarregandoSobre(false);
       });
@@ -171,6 +172,7 @@ export const App: React.FC = () => {
     let ativo = true;
     setCarregandoPainel(true);
     setErroPainel(null);
+    setPainel(null);
 
     getPainelMunicipio(codigoSelecionado, estacaoOverride)
       .then((res) => {
@@ -187,6 +189,13 @@ export const App: React.FC = () => {
       ativo = false;
     };
   }, [codigoSelecionado, estacaoOverride]);
+
+  useEffect(() => {
+    if (!sidebarAberta) return;
+    const fechar = (event: KeyboardEvent) => { if (event.key === 'Escape') setSidebarAberta(false); };
+    window.addEventListener('keydown', fechar);
+    return () => window.removeEventListener('keydown', fechar);
+  }, [sidebarAberta]);
 
   const handleSelectMunicipio = (codigoIbge: number) => {
     setCodigoSelecionado(codigoIbge);
@@ -205,7 +214,7 @@ export const App: React.FC = () => {
     <div className="app-layout">
       {/* Skip Link Acessível WCAG */}
       <a href="#conteudo-principal" className="skip-link">
-        Pular para o conteúdo principal (Alt + 1)
+        Pular para o conteúdo principal
       </a>
 
       {/* Drawer Overlay para Telas Menores */}
@@ -228,7 +237,7 @@ export const App: React.FC = () => {
           )}
           <button
             type="button"
-            className="md:hidden text-slate-400 hover:text-white p-1"
+            className="min-[901px]:hidden text-slate-400 hover:text-white p-1"
             onClick={() => setSidebarAberta(false)}
             aria-label="Fechar menu lateral"
           >
@@ -236,15 +245,14 @@ export const App: React.FC = () => {
           </button>
         </div>
 
-        <nav className="sidebar-nav" role="tablist">
+        <nav id="menu-principal" className="sidebar-nav" aria-label="Seções do TermoCuida">
           {NAVEGACAO.map((item) => {
             const ativo = abaAtiva === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                role="tab"
-                aria-selected={ativo}
+                aria-current={ativo ? "page" : undefined}
                 className={`nav-item ${ativo ? 'active' : ''}`}
                 onClick={() => {
                   setAbaAtiva(item.id);
@@ -287,9 +295,9 @@ export const App: React.FC = () => {
           <div className="header-left">
             <button
               type="button"
-              className="action-btn md:hidden"
+              className="action-btn min-[901px]:hidden"
               onClick={() => setSidebarAberta(true)}
-              aria-label="Abrir menu de navegação"
+              aria-label="Abrir menu de navegação" aria-expanded={sidebarAberta} aria-controls="menu-principal"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -331,7 +339,7 @@ export const App: React.FC = () => {
         </header>
 
         {/* Painel Central das Telas */}
-        <main id="conteudo-principal" className="dashboard-main">
+        <main id="conteudo-principal" className="dashboard-main" tabIndex={-1}>
           {erroPainel && (
             <div className="alert-callout vermelho" role="alert">
               <span>{erroPainel}</span>
@@ -390,13 +398,13 @@ export const App: React.FC = () => {
             />
           )}
 
-          {abaAtiva === 'sobre' && <AboutData sobre={sobre} carregando={carregandoSobre} />}
+          {abaAtiva === 'sobre' && <>{erroSobre && <p role="alert" className="alert-callout indisponivel">Não foi possível carregar os metadados do servidor. As referências de saúde continuam disponíveis abaixo.</p>}<AboutData sobre={sobre} carregando={carregandoSobre} /></>}
         </main>
       </div>
 
       {/* Rodapé Fixo Obrigatório: Emergência SAMU 192 */}
       <footer className="samu-footer" role="contentinfo">
-        <span>Informativo de Vigilância Climática. Não substitui atendimento médico.</span>
+        <span>Informativo. Não substitui atendimento de saúde.</span>
         <span className="samu-badge">
           <PhoneCall className="w-3.5 h-3.5" /> Emergência: SAMU 192
         </span>
