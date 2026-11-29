@@ -1,5 +1,15 @@
 # Checklist de validação para entrega
 
+## Verificação da versão pública de 29/11/2026
+
+O painel respondeu HTTP 200 nos três municípios abaixo. A configuração publicada tinha margem mensal de 5 °C e duração de três dias. A rota de saúde confirmou a conexão com o PostgreSQL. A contagem direta no banco confirmou 136.139 registros diários reais, incluindo 136.132 do acervo anual, em 562 estações.
+
+| Município | Estação e período exibido | Resultado daquela semana | Histórico de 2026 |
+|---|---|---|---|
+| Nilópolis, RJ | A621, 23–29/11 | Limite 31,8 °C. Três dias consecutivos acima do limite; cinco dias com máxima e duas lacunas. | 54 dias em episódios, 309 dias avaliáveis |
+| Rio de Janeiro, RJ | A636, 25–31/10 (acervo) | Limite 31,3 °C. Sem sequência. | 26 dias em episódios, 300 dias avaliáveis |
+| Tauá, CE | A324, 25–31/10 (acervo) | Limite 40,1 °C. Sem sequência. | Nenhum dia em episódio confirmado entre 61 dias avaliáveis |
+
 ## Registro anterior à ampliação do acervo, 29/11/2026
 | Rota | Resultado observado |
 |---|---|

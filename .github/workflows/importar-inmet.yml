@@ -1,11 +1,6 @@
 name: Importar amostras nacionais INMET
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/importar-inmet.yml'
-      - 'scripts/importar-inmet.py'
 permissions:
   contents: write
 jobs:
