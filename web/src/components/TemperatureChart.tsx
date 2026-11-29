@@ -139,9 +139,9 @@ export const TemperatureChart: React.FC<TemperatureChartProps> = ({ serie, limit
                 strokeDasharray="6 4"
               />
               <rect
-                x={width - padRight - 150}
+                x={width - padRight - 180}
                 y={yFor(limiteC) - 20}
-                width="150"
+                width="180"
                 height="18"
                 rx="4"
                 fill="#DC2626"
@@ -154,7 +154,7 @@ export const TemperatureChart: React.FC<TemperatureChartProps> = ({ serie, limit
                 fill="#FFFFFF"
                 fontWeight="700"
               >
-                Limite Oficial: {limiteC}°C
+                Limiar acadêmico: {limiteC.toLocaleString('pt-BR')}°C
               </text>
             </g>
           )}
@@ -304,7 +304,7 @@ export const TemperatureChart: React.FC<TemperatureChartProps> = ({ serie, limit
           </div>
           <div className="flex items-center gap-2">
             <span className="w-4 h-1.5 border-b-2 border-dashed border-red-500"></span>
-            <span>Limiar de Atenção</span>
+            <span>Referência acadêmica</span>
           </div>
         </div>
       </div>

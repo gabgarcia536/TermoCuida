@@ -145,7 +145,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
           </div>
 
           <div className="metric-tile accent-amber">
-            <p className="metric-tile-title">Sequência Atual &gt; Limiar</p>
+            <p className="metric-tile-title">Maior sequência no período</p>
             <div className="metric-tile-val text-amber-600 dark:text-amber-400">
               {alertaComLimiteDefinido ? (
                 <>
@@ -174,7 +174,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
             </div>
             <div className="metric-tile-detail">
               <Calendar className="w-3.5 h-3.5 text-sky-500" />
-              <span>Janela de vigilância contínua</span>
+              <span>Período das medições exibidas</span>
             </div>
           </div>
         </div>
