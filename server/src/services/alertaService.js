@@ -55,6 +55,17 @@ export function evaluateHeatAlert(dailySeries, config) {
     }
   }
 
+  const validDays = dailySeries.filter(day => typeof day?.temperatura_maxima === 'number' && Number.isFinite(day.temperatura_maxima)).length;
+  if (maxStreak < requiredDays && (validDays === 0 || validDays < dailySeries.length)) {
+    return {
+      validado: true, nivel: 'indisponivel', titulo: 'Dados insuficientes', icone: 'info',
+      descricao: 'Há lacunas de medição; não é possível excluir uma sequência de calor extremo.',
+      limite_temperatura_c: threshold, dias_consecutivos_regra: requiredDays,
+      maior_sequencia_acima: maxStreak, dias_acima_limite: totalDaysAbove,
+      referencia_inmet: config?.referencia_inmet || 'https://portal.inmet.gov.br/',
+    };
+  }
+
   if (maxStreak >= requiredDays) {
     return {
       validado: true,
