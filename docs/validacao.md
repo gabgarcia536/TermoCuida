@@ -53,4 +53,11 @@ O build de produção anterior (commit 1e3839b) passou nos 8 testes do back-end.
 
 ## Histórico e testes da revisão
 
+### Teste do Modo Cuidador — Pietro Monteiro
+
+- Data: [29/11/2026]
+- Celular e navegador: [Samsung Galaxy A11/Navegador Brave]
+- Item que marquei: [Oferta hídrica da manhã (8h às 12h)]
+- Resultado após recarregar a página: [Item continuou marcado]
+  
 Veja [o método e os limites](historico-inmet.md). Rode `npm test` e `npm run build` na raiz. Os testes usam datas de referência fixas para que a demonstração não mude com o calendário.
