@@ -2,6 +2,8 @@
 
 ## Equipe e responsabilidades
 
+Somos [Gabriel Garcia](https://github.com/gabgarcia536) e [Pietro Monteiro](https://github.com/pietro-faeterjrio), a dupla do TermoCuida. Usamos o Google Antigravity para especificar o sistema e dar continuidade ao desenvolvimento após os primeiros testes das fontes. A tabela indica a área de referência de cada integrante e o que cada um deve verificar.
+
 | Integrante | Responsabilidade atribuída | Verificação sob sua responsabilidade |
 |---|---|---|
 | Gabriel Garcia | Dados e servidor. Integração do INMET e do IBGE, tabelas do Supabase, associação entre município e estação, regra de alerta e acervo para falhas de consulta. | Conferir a estação de Alegre (ES) para Varre-Sai (RJ), reproduzir um caso de três máximas consecutivas e verificar a interrupção da sequência quando falta uma medição. |
@@ -11,7 +13,7 @@ A revisão cruzada fica a cargo dos dois integrantes. Gabriel confere os valores
 
 ## Prompts utilizados no Antigravity
 
-A dupla informou dois prompts originais. O primeiro definiu o sistema e pediu a validação das fontes antes da implementação. O segundo autorizou a continuidade com o Supabase existente, o token do INMET em variável de ambiente e o uso das amostras reais após a resposta HTTP 204. O limite térmico ficou pendente de fundamentação nessa etapa. [Ler os dois prompts na íntegra](prompts-antigravity.md).
+O primeiro prompt definiu o sistema e pediu a validação das fontes antes da implementação. O segundo autorizou a continuidade com o Supabase existente, o token do INMET em variável de ambiente e o uso das amostras reais após a resposta HTTP 204. O limite térmico ficou pendente de fundamentação nessa etapa. [Ler os dois prompts na íntegra](prompts-antigravity.md).
 
 ## Revisões solicitadas no ChatGPT
 

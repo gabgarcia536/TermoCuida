@@ -1,5 +1,7 @@
 # TermoCuida
 
+Trabalho de Programação Web da dupla **[Gabriel Garcia](https://github.com/gabgarcia536) e [Pietro Monteiro](https://github.com/pietro-faeterjrio)**.
+
 Sistema web informativo de vigilância em saúde climática para monitoramento de calor extremo e estimativa da população idosa potencialmente exposta a partir de dados oficiais do **INMET** e do **IBGE**.
 
 > **Aviso:** Informativo. Não substitui atendimento de saúde. Emergência: **SAMU 192**.
