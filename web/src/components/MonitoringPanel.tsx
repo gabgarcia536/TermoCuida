@@ -96,6 +96,9 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
           <HelpCircle className="w-5 h-5 flex-shrink-0" />
           <div className="text-sm">
             <strong className="font-bold">Modo Offline (Plano B Ativo):</strong> {temperaturas.aviso_offline}
+            <p>Coleta da última medição exibida · {temperaturas.coletado_em
+              ? new Date(temperaturas.coletado_em).toLocaleString('pt-BR', {timeZone:'UTC'}) + ' UTC'
+              : (temperaturas.data_coleta?.split('-').reverse().join('/') || 'Data não registrada') + ' · horário não registrado no acervo'}</p>
             {temperaturas.periodo_exibido && temperaturas.janela_solicitada && (
               <p>{temperaturas.periodo_exibido.fim < temperaturas.janela_solicitada.inicio
                 ? 'Sem observações na semana solicitada. Exibindo a última semana do acervo'
@@ -138,7 +141,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
                 {estacaoAlternativa ? 'Estação alternativa exibida:' : 'Estação vinculada:'} <strong>{estacao.codigo_estacao} ({estacao.nome} — {estacao.uf})</strong> a {estacao.distancia_km.toLocaleString('pt-BR', {maximumFractionDigits:1})} km
               </p>
             )}
-            {estacaoAlternativa && <p className="text-xs mt-2 text-slate-600 dark:text-slate-300">A estação mais próxima é {estacaoAutomatica.codigo_estacao}. As temperaturas exibidas pertencem exclusivamente à estação alternativa identificada acima. <button type="button" className="underline font-semibold" onClick={() => onSelectEstacaoProxima(estacaoAutomatica.codigo_estacao)}>Voltar à mais próxima</button>.</p>}
+            {estacaoAlternativa && <p className="text-xs mt-2 text-slate-600 dark:text-slate-300">A estação mais próxima é {estacaoAutomatica.codigo_estacao} ({estacaoAutomatica.uf}). As temperaturas exibidas pertencem exclusivamente à estação alternativa identificada acima. <button type="button" className="underline font-semibold" onClick={() => onSelectEstacaoProxima(estacaoAutomatica.codigo_estacao)}>Voltar à mais próxima</button>.</p>}
           </div>
 
           <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 self-start md:self-auto">

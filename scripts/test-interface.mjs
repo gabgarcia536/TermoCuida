@@ -47,8 +47,9 @@ try {
       await checkOverflow('Histórico');
       await page.getByRole('button', { name: 'Ativar modo escuro' }).click();
       assert.ok(await page.locator('body.dark').count(), 'Tema escuro não aplicado');
+      const tamanhoInicial = await page.locator('html').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
       await page.getByRole('button', { name: 'Ajustar tamanho da fonte para leitura confortável' }).click();
-      assert.ok(await page.locator('body.font-large').count(), 'Classe de ampliação ausente');
+      assert.ok(await page.locator('html').evaluate(el => parseFloat(getComputedStyle(el).fontSize)) > tamanhoInicial, 'O texto não aumentou');
       await page.keyboard.press('Tab');
       assert.ok(await page.evaluate(() => document.activeElement && document.activeElement !== document.body), 'Foco de teclado não encontrado');
       assert.deepEqual(errors, [], 'Erros JavaScript');

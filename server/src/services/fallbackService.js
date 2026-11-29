@@ -109,7 +109,10 @@ export async function loadOfflineTemperaturasSample(dataDir = env.dataDir) {
 export async function loadOfflineTemperaturasNacionais(codigoEstacao, dataDir = env.dataDir) {
   if (codigoEstacao === 'A135') {
     const rr = await readLocalJson('amostra_boa_vista.json', dataDir);
-    return rr.registros.map(row => ({...row,codigo_estacao:rr.codigo_estacao,fonte:rr.fonte,data_coleta:rr.data_coleta,is_teste:false}));
+    const catalogo = await readLocalJson('amostra.json', dataDir);
+    const coleta = catalogo.arquivos.find(a => a.id === 'boa_vista_rr');
+    return rr.registros.map(row => ({...row, codigo_estacao:rr.codigo_estacao, fonte:rr.fonte,
+      data_coleta:coleta?.data_coleta ?? rr.data_coleta, coletado_em:coleta?.coletado_em ?? null, is_teste:false}));
   }
   let archive;
   try { archive = await readLocalJson('temperaturas_nacionais_inmet.json', dataDir); }

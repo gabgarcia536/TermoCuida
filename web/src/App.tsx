@@ -91,9 +91,9 @@ export const App: React.FC = () => {
 
   // Controle de Escala de Fonte no DOM
   useEffect(() => {
-    document.body.classList.remove('font-large', 'font-xlarge');
-    if (fontScale === 'large') document.body.classList.add('font-large');
-    if (fontScale === 'xlarge') document.body.classList.add('font-xlarge');
+    document.documentElement.classList.remove('font-large', 'font-xlarge');
+    if (fontScale === 'large') document.documentElement.classList.add('font-large');
+    if (fontScale === 'xlarge') document.documentElement.classList.add('font-xlarge');
   }, [fontScale]);
 
   // Carrega Estados e Dados Gerais Sobre

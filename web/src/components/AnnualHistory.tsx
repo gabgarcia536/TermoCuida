@@ -99,7 +99,7 @@ export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
                 <div className="text-sm">
                   <strong className="font-bold">Cobertura Temporal Parcial (Aviso Obrigatório):</strong>
                   <p className="mt-0.5 leading-relaxed">
-                    O total conta os dias de sequências confirmadas acima do limite mensal. A contagem é mínima quando há lacunas. Os anos incompletos não são extrapolados e os dias ausentes não são considerados dias sem calor extremo.
+                    O total conta os dias de sequências confirmadas no limite mensal ou acima dele. A contagem é mínima quando há lacunas. Os anos incompletos não são extrapolados e os dias ausentes não são considerados dias sem calor extremo.
                   </p>
                 </div>
               </div>

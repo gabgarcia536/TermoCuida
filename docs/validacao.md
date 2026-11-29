@@ -1,5 +1,9 @@
 # Checklist de validação para entrega
 
+## Casos de aceite da regra de alerta e da contingência
+
+Com máxima diária exatamente no limite em uma semana completa, os testes exigem normal por um ou dois dias consecutivos, laranja por três ou quatro e vermelho a partir de cinco. Lacunas interrompem a sequência. Os testes de estações verificam se uma alternativa com leitura na semana tem preferência sobre a série antiga e se a escolha manual é preservada. O teste de interface mede o tamanho real da fonte no navegador após o clique.
+
 ## Revisão de contraste e de municípios na divisa
 
 Em 29/11/2026, a verificação com axe-core 4.10.3 no Chromium percorreu as sete telas com Nilópolis selecionado, primeiro no tema claro e depois no escuro. Após as correções, as 14 verificações passaram sem violações automáticas com as regras WCAG 2.0/2.1 A e AA. O resultado se refere aos estados de tela examinados.

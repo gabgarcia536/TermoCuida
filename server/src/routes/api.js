@@ -7,15 +7,25 @@ import { getEstados, getMunicipioComEstacao, getMunicipiosByUf } from '../servic
 import { getPopulacaoIdosa } from '../services/populacaoService.js';
 import { getHistoricoAnualEstacao, getTemperaturasEstacao } from '../services/temperaturaService.js';
 
-async function obterSerieMunicipal(local, forceOffline, override) {
-  let estacao = local.estacoes_proximas?.find(e => e.codigo_estacao === override) || local.estacao;
+// Preserva a ordem de distância mesmo quando as consultas das alternativas terminam fora de ordem.
+export async function obterSerieMunicipal(local, forceOffline, override, consultar = getTemperaturasEstacao) {
+  const manual = local.estacoes_proximas?.find(e => e.codigo_estacao === override);
+  const estacao = manual || local.estacao;
+  const consultarEstacao = async (e, offline = forceOffline) => ({
+    estacao: e, temperaturas: await consultar(e.codigo_estacao, { forceOffline: offline }),
+  });
   if (!estacao) return { estacao, temperaturas: {ok:true, disponivel:false, serie_7_dias:[], erro:'Sem estação associada.'} };
-  let temperaturas = await getTemperaturasEstacao(estacao.codigo_estacao, {forceOffline});
-  if (!override && !temperaturas.disponivel && local.estacao_arquivo && local.estacao_arquivo.codigo_estacao !== estacao.codigo_estacao) {
-    estacao = local.estacao_arquivo;
-    temperaturas = await getTemperaturasEstacao(estacao.codigo_estacao, {forceOffline:true});
-  }
-  return { estacao, temperaturas };
+  const principal = await consultarEstacao(estacao);
+  const temSemana = ({temperaturas: t}) => t.disponivel && t.data_referencia >= t.janela_solicitada?.inicio;
+  if (manual || temSemana(principal)) return principal;
+  const alternativas = (local.estacoes_proximas || []).filter(e =>
+    e.codigo_estacao !== estacao.codigo_estacao && e.situacao?.toLowerCase() === 'operante');
+  const resultados = await Promise.all(alternativas.map(e => consultarEstacao(e)));
+  const recente = resultados.find(temSemana);
+  if (recente) return recente;
+  if (principal.temperaturas.disponivel) return principal;
+  if (local.estacao_arquivo) return consultarEstacao(local.estacao_arquivo, true);
+  return resultados.find(r => r.temperaturas.disponivel) || principal;
 }
 
 export function createApiRouter() {

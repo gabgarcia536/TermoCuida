@@ -164,7 +164,7 @@ export async function getPopulacaoIdosa(codigoIbge, {
         populacao_60_mais: Number(data.populacao_60_mais),
         proporcao_idosos: calculateElderlyProportion(Number(data.populacao_60_mais), Number(data.populacao_total)),
         faixas_etarias: [],
-        fonte: data.fonte || 'Supabase (tabela populacao_idosa)',
+        fonte: data.fonte || 'Banco de dados (tabela populacao_idosa)',
         data_referencia: dataRef,
         modo_offline: true,
         aviso_offline: formatOfflineNotice(dataRef),

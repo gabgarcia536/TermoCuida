@@ -70,8 +70,8 @@ export function analisarSequencias(serie, config, code) {
     const maxima = dia.temperatura_maxima;
     const valido = limite !== null && Number.isFinite(maxima);
     // Uma observação acima confirma o excesso; um dia parcial abaixo não exclui um pico.
-    if (valido && (maxima > limite || dia.registros_validos == null || dia.registros_validos >= 24)) avaliados.add(data);
-    if (valido && maxima > limite) {
+    if (valido && (maxima >= limite || dia.registros_validos == null || dia.registros_validos >= 24)) avaliados.add(data);
+    if (valido && maxima >= limite) {
       sequencia.push(data);
       acima++;
       maior = Math.max(maior, sequencia.length);
@@ -88,28 +88,26 @@ export function evaluateHeatAlert(dailySeries, config, code = null) {
   const { episodios, avaliados, limites, maior, acima } = analisarSequencias(dailySeries, config, code);
   const dias = config.dias_consecutivos;
   let nivel, titulo, descricao;
-  if (episodios.size) {
-    nivel = 'vermelho'; titulo = 'Sequência de calor no período';
-    descricao = 'A máxima ultrapassou a referência mensal por ' + maior + ' dias consecutivos na semana exibida.';
+  const diasVermelho = Math.max(dias, config.dias_vermelho ?? 5);
+  if (maior >= diasVermelho) {
+    nivel = 'vermelho'; titulo = 'Alerta vermelho de calor';
+    descricao = maior + ' dias seguidos com máxima igual ou superior ao limite.';
+  } else if (episodios.size) {
+    nivel = 'laranja'; titulo = 'Alerta laranja de calor';
+    descricao = maior + ' dias seguidos com máxima igual ou superior ao limite.';
   } else if (!dailySeries.length || avaliados.size < dailySeries.length) {
     nivel = 'indisponivel'; titulo = 'Dados insuficientes para classificar o período';
     descricao = 'Há dias sem máxima completa ou sem referência mensal aplicável.';
-  } else if (maior === dias - 1 && maior > 0) {
-    nivel = 'laranja'; titulo = 'Atenção ao calor persistente';
-    descricao = maior + ' dias consecutivos acima da referência no período.';
-  } else if (acima) {
-    nivel = 'amarelo'; titulo = 'Pico de temperatura no período';
-    descricao = acima + ' dia(s) acima da referência mensal.';
   } else {
-    nivel = 'normal'; titulo = 'Sem sequência de calor no período';
-    descricao = 'As máximas observadas ficaram dentro da referência configurada.';
+    nivel = 'normal'; titulo = 'Normal no período observado';
+    descricao = 'A sequência mínima de ' + dias + ' dias no limite ou acima dele não foi atingida.';
   }
   return {
     validado: limites.size > 0, nivel, titulo, descricao,
     limite_temperatura_c: limites.size === 1 ? [...limites][0] : null,
     referencia_local: Number.isFinite(config.normal?.distancia_km) ? config.normal.nome + ' (' + config.normal.codigo + ', ' + config.normal.uf + '), a ' + config.normal.distancia_km.toLocaleString('pt-BR') + ' km da estação de medição' : null,
     limites_mensais: Object.fromEntries(dailySeries.map(d => [d.data_referencia.slice(0,7), limiteDoDia(d.data_referencia, config, code)])),
-    dias_consecutivos_regra: dias, maior_sequencia_acima: maior,
+    dias_consecutivos_regra: dias, dias_vermelho: diasVermelho, maior_sequencia_acima: maior,
     dias_acima_limite: acima, referencia_inmet: config.referencia_inmet,
   };
 }

@@ -85,7 +85,9 @@
       "fonte": "INMET — acervo histórico de Roraima",
       "url": "https://portal.inmet.gov.br/uploads/dadoshistoricos/2024.zip",
       "data_coleta": "2026-11-29",
-      "escopo": "Boa Vista, A135, 365 dias com observação em 2024"
+      "escopo": "Boa Vista, A135, 365 dias com observação em 2024",
+      "coletado_em": "2026-11-29T22:06:02Z",
+      "sha256_csv": "441d17a4d4df5ffb5dfe628b930bcd443dfbc1abbc232cf1b3d4fb10f4bf460d"
     },
     {
       "id": "semana_capitais",

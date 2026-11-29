@@ -60,9 +60,9 @@ test('4. Regra de calor extremo durante três dias consecutivos', () => {
     { data_referencia: '2026-11-23', temperatura_maxima: 37.0 },
     { data_referencia: '2026-11-24', temperatura_maxima: 30.0 },
   ];
-  const resVermelho = evaluateHeatAlert(tresConsecutivos, configValidada);
-  assert.equal(resVermelho.nivel, 'vermelho');
-  assert.equal(resVermelho.maior_sequencia_acima, 3);
+  const resTresDias = evaluateHeatAlert(tresConsecutivos, configValidada);
+  assert.equal(resTresDias.nivel, 'laranja');
+  assert.equal(resTresDias.maior_sequencia_acima, 3);
 
   const intercalados = [
     { data_referencia: '2026-11-21', temperatura_maxima: 36.0 },
@@ -70,9 +70,9 @@ test('4. Regra de calor extremo durante três dias consecutivos', () => {
     { data_referencia: '2026-11-23', temperatura_maxima: 36.2 },
     { data_referencia: '2026-11-24', temperatura_maxima: 36.5 },
   ];
-  const resLaranja = evaluateHeatAlert(intercalados, configValidada);
-  assert.equal(resLaranja.nivel, 'laranja');
-  assert.equal(resLaranja.maior_sequencia_acima, 2);
+  const resIntercalado = evaluateHeatAlert(intercalados, configValidada);
+  assert.equal(resIntercalado.nivel, 'normal');
+  assert.equal(resIntercalado.maior_sequencia_acima, 2);
 
   const naoValidada = evaluateHeatAlert(tresConsecutivos, {
     validado: false,
@@ -188,7 +188,7 @@ test('7. Alteração do limite no arquivo config/alerta.json reflete imediatamen
     assert.equal(antes.alerta.nivel, 'indisponivel');
 
     // Na amostra A621 (21..27/11/2026), as máximas são: 37.5, 34.9, 35.4, 37.8, 33.9, 27.3, 25.5.
-    // Com limite 34.0 °C por 3 dias consecutivos, 21..25 (5 dias: 37.5, 34.9, 35.4, 37.8) >= 34.0 -> 4 dias consecutivos -> vermelho!
+    // Com limite 34.0 °C por 3 dias consecutivos, 21..25 (5 dias: 37.5, 34.9, 35.4, 37.8) >= 34.0 -> 4 dias consecutivos -> laranja!
     await fs.writeFile(
       configPath,
       JSON.stringify({ validado: true, limite_temperatura_c: 34.0, dias_consecutivos: 3 }),
@@ -204,7 +204,7 @@ test('7. Alteração do limite no arquivo config/alerta.json reflete imediatamen
       referenceDate: '2026-11-27',
     });
     assert.equal(depois.alerta.validado, true);
-    assert.equal(depois.alerta.nivel, 'vermelho');
+    assert.equal(depois.alerta.nivel, 'laranja');
     assert.equal(depois.alerta.maior_sequencia_acima, 4);
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true });
@@ -297,7 +297,7 @@ test('Limites mensais, virada de ano e interrupção por lacuna', () => {
   ].map(([data_referencia,temperatura_maxima]) => ({data_referencia,temperatura_maxima,registros_validos:24}));
   const [anoNovo,anoAnterior] = summarizeAnnualHistory(rows,config);
   assert.equal(anoAnterior.dias_calor_extremo,2);
-  assert.equal(anoNovo.dias_calor_extremo,1);
+  assert.equal(anoNovo.dias_calor_extremo,4);
   assert.equal(evaluateHeatAlert(rows,config).maior_sequencia_acima,3);
   assert.equal(evaluateHeatAlert(rows,{...config,acrescimo_normal_c:10}).nivel,'normal');
   normal.mensais[0] = null;
@@ -310,12 +310,12 @@ test('Uma janela recente conserva os dias finais sem medição', async () => {
   assert.equal(res.data_referencia,'2026-11-27');
   assert.equal(res.serie_7_dias.at(-1).temperatura_maxima,null);
   assert.equal(res.alerta.limite_temperatura_c,31.8);
-  assert.equal(res.alerta.nivel,'vermelho');
+  assert.equal(res.alerta.nivel,'laranja');
 });
 
 test('Um dia com poucas horas não comprova uma máxima abaixo do limite', () => {
   const cfg = {validado:true,limite_temperatura_c:35,dias_consecutivos:3};
   const dias = [1,2,3].map(d => ({data_referencia:'2026-01-0'+d,temperatura_maxima:32,registros_validos:5}));
   assert.equal(evaluateHeatAlert(dias,cfg).nivel,'indisponivel');
-  assert.equal(evaluateHeatAlert(dias.map(d=>({...d,temperatura_maxima:36})),cfg).nivel,'vermelho');
+  assert.equal(evaluateHeatAlert(dias.map(d=>({...d,temperatura_maxima:36})),cfg).nivel,'laranja');
 });

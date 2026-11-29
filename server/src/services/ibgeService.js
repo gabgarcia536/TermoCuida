@@ -181,7 +181,7 @@ export async function getMunicipioComEstacao(codigoIbge, {
       .maybeSingle();
     if (!error && data) {
       municipio = data;
-      municipioFonte = 'Supabase (tabela municipios)';
+      municipioFonte = 'Banco de dados (tabela municipios)';
       municipioDataRef = data.data_coleta || '2026-11-28';
       municipioOffline = true;
     }

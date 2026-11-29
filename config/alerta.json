@@ -2,6 +2,7 @@
   "validado": true,
   "acrescimo_normal_c": 5,
   "dias_consecutivos": 3,
+  "dias_vermelho": 5,
   "referencia_inmet": "https://portal.inmet.gov.br/noticias/inmet-emite-alerta-para-onda-de-calor-nos-pr%C3%B3ximos-dias",
   "observacao": "Indicador acadêmico retrospectivo. Compara a máxima observada à normal de máxima do mês (INMET, 1991–2020) da estação convencional georreferenciada mais próxima, acrescida da margem configurada. A referência é aproximada: distância, relevo e altitude podem diferir. Dias sem normal mensal ficam sem classificação."
 }

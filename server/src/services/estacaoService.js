@@ -65,7 +65,7 @@ export async function getEstacoes({
       const latestDate = data.reduce((acc, r) => (r.data_coleta && r.data_coleta > acc ? r.data_coleta : acc), '2026-11-28');
       const payload = {
         estacoes: data,
-        fonte: 'Supabase (tabela estacoes)',
+        fonte: 'Banco de dados (tabela estacoes)',
         data_referencia: latestDate,
         modo_offline: true,
         aviso_offline: formatOfflineNotice(latestDate),

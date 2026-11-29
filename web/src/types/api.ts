@@ -43,6 +43,7 @@ export interface AlertaCalor {
   descricao: string;
   limite_temperatura_c: number | null;
   dias_consecutivos_regra: number;
+  dias_vermelho: number;
   maior_sequencia_acima: number;
   dias_acima_limite: number;
   referencia_inmet: string;
@@ -54,6 +55,8 @@ export interface TemperaturasResponse {
   ok: boolean;
   disponivel: boolean;
   codigo_estacao?: string;
+  coletado_em?: string | null;
+  data_coleta?: string | null;
   ultima_observacao?: {instante_utc:string; temperatura_c:number; umidade_pct:number | null} | null;
   janela_solicitada?: { inicio: string; fim: string };
   periodo_exibido?: { inicio: string; fim: string } | null;

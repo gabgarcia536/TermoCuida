@@ -104,7 +104,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
               1. Metodologia de Georreferenciamento (Haversine)
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              O sistema usa o centroide municipal do IBGE ou, em Boa Esperança do Norte, o ponto publicado pela prefeitura. A distância de Haversine é calculada entre o município e as estações de todo o Brasil. A estação mais próxima pode ficar em outro estado. O painel prioriza a estação operante mais próxima. Se ela não fornecer dados, o painel identifica a estação da UF com histórico que foi usada e mostra a distância e as datas.
+              O sistema usa o centroide municipal do IBGE ou, em Boa Esperança do Norte, o ponto publicado pela prefeitura. A distância de Haversine é calculada entre o município e as estações de todo o Brasil. A estação mais próxima pode ficar em outro estado. O painel prioriza a estação operante mais próxima. Sem leituras na semana, procura as próximas estações operantes listadas. Quando precisa do histórico estadual, o painel identifica a estação da UF com histórico que foi usada e mostra a distância e as datas.
             </p>
             <div className="p-2.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-400">
               d = 2 · R · atan2(√a, √(1-a)), com R = 6.371 km
@@ -121,7 +121,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
                 Status atual no servidor: <strong>{sobre?.alerta_config?.validado ? 'Configurado para demonstração acadêmica' : 'Indisponível (Em Validação Acadêmica)'}</strong>.
               </p>
               <p>
-                Parâmetros: <strong>{sobre?.alerta_config?.dias_consecutivos ?? 3} dias consecutivos</strong> com temperatura máxima acima de <strong>uma normal mensal acrescida de {sobre?.alerta_config?.acrescimo_normal_c ?? '—'} °C</strong>.
+                Parâmetros: <strong>{sobre?.alerta_config?.dias_consecutivos ?? 3} dias consecutivos</strong> com temperatura máxima igual ou superior a <strong>uma normal mensal acrescida de {sobre?.alerta_config?.acrescimo_normal_c ?? '—'} °C</strong>.
               </p>
               <p className="text-slate-500 italic">
                 {sobre?.alerta_config?.observacao ||

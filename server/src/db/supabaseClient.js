@@ -2,6 +2,11 @@ import { createClient } from '@supabase/supabase-js';
 import { env } from '../config/env.js';
 
 let cachedClient = null;
+let bancoLocal = null;
+
+export function usarBancoLocal(cliente) {
+  bancoLocal = cliente;
+}
 
 /**
  * Indica se as credenciais do Supabase estão configuradas exclusivamente no servidor.
@@ -14,6 +19,7 @@ export function isSupabaseConfigured() {
  * Retorna a instância singleton do cliente Supabase com service_role (ou null se não configurado).
  */
 export function getSupabaseClient() {
+  if (bancoLocal) return bancoLocal;
   if (!isSupabaseConfigured()) {
     return null;
   }
@@ -61,7 +67,7 @@ export async function checkDatabaseHealth() {
       conectado: true,
       configurado: true,
       estacoes_no_banco: count ?? 0,
-      mensagem: 'Conexão com PostgreSQL/Supabase ativa via service_role.',
+      mensagem: bancoLocal ? 'Conexão com SQLite local ativa.' : 'Conexão com PostgreSQL/Supabase ativa via service_role.',
     };
   } catch (err) {
     return {

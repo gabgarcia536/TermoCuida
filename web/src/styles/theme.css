@@ -47,10 +47,10 @@ body.dark {
   --shadow-lg: 0 10px 20px -3px rgba(0, 0, 0, 0.6);
 }
 
-body.font-large {
+html.font-large {
   --font-scale: 1.15;
 }
-body.font-xlarge {
+html.font-xlarge {
   --font-scale: 1.25;
 }
 

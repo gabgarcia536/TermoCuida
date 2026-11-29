@@ -112,7 +112,7 @@ A interface foi completamente reformulada com padrão profissional de produto de
 - **Paleta de cores sofisticada:**
   - Verde-petróleo primário (`#0F766E`) e verde-esmeralda (`#10B981`) para saúde e acolhimento institucional.
   - Azul profundo (`#0F172A`) e superfícies neutras (`#F8FAFC` no claro / `#090E17` e `#111827` no escuro).
-  - Indicadores semafóricos (amarelo, laranja, vermelho) sempre acompanhados de ícones SVG da biblioteca **Lucide React** e textos descritivos.
+  - Indicadores acadêmicos (normal, laranja, vermelho e dados insuficientes) sempre acompanhados de ícones SVG da biblioteca **Lucide React** e textos descritivos.
 - **Estrutura de Dashboard:**
   - Sidebar fixa e recolhível com rotas identificadas e chips de status.
   - Top header com status do município em tempo real, alternância de tema claro/escuro e botão de escalonamento de fonte para acessibilidade de leitura.
@@ -158,6 +158,12 @@ npm run dev:server
 npm run dev:web
 ```
 
+### Executar localmente com SQLite
+
+No computador da dupla, com Node.js 24 LTS, instale as dependências conforme descrito acima, execute `npm run build` e inicie o servidor com `npm run start:sqlite`. Abra `http://localhost:3001`. A primeira execução cria `termocuida.sqlite` na raiz, com quatro tabelas relacionadas e a carga real inicial. As coletas posteriores usam esse mesmo arquivo. O acervo nacional continua disponível pelos arquivos JSON. Para escolher outro caminho, defina `TERMOCUIDA_SQLITE`. O comando `npm start` continua disponível para PostgreSQL/Supabase. Em ambos os modos, `/api/health` identifica o banco em uso.
+
+As novas medições guardam o instante da coleta em `temperaturas.coletado_em` (UTC). Amostras históricas podem ter somente a data de coleta. O painel informa essa diferença. Para bancos PostgreSQL criados com o esquema anterior, aplique `ALTER TABLE public.temperaturas ADD COLUMN IF NOT EXISTS coletado_em timestamptz;`.
+
 ### Executar testes automatizados
 ```bash
 npm test
@@ -171,7 +177,7 @@ O seletor guarda as 27 UFs e 5.571 municípios do IBGE em `data/brasil_ibge.json
 
 O servidor consulta a rota oficial de medições; quando ela não entrega máximas da semana, verifica o CSV horário público de observações do INMET republicado pela [Agência Sertão](https://agenciasertao.com/tempo/estacao-a621/). Exemplo de transporte nível C: [CSV da A621](https://agenciasertao.com/tempo/stations-api.php?path=csv%2Fautomaticas%2FA621.csv). O código do cabeçalho precisa coincidir com a estação consultada. O painel mostra temperatura instantânea, umidade quando disponível, horário UTC e as máximas diárias. O cache no servidor é de uma hora. Leituras dependem da frequência de transmissão; a data exibida é da observação.
 
-O servidor procura a estação operante mais próxima em todo o Brasil, inclusive além das divisas estaduais. Quando faltam leituras recentes, consulta o acervo da estação. Se também faltar essa série, recorre ao acervo da UF do município. O painel identifica a estação, a distância, o período e as lacunas. Uma escolha manual de estação é respeitada. Para Roraima, a A135 consta em pane no catálogo de 29/11/2026. Preservamos 365 dias observados em 2024 na [cópia do CSV do INMET](https://github.com/juliababa/TCC/blob/8630adee81d4a8b9ab6344358e991d6d7c8438f8/data/INMET_database/2024/INMET_N_RR_A135_BOA%20VISTA_01-01-2024_A_31-12-2024.CSV). Um dia sem máxima permanece ausente. A data de coleta dos arquivos locais é 29/11/2026. O arquivo adicional `data/semana_capitais_inmet.json` guarda uma semana de observações recentes de estações de 26 UFs.
+O servidor procura a estação operante mais próxima em todo o Brasil, inclusive além das divisas estaduais. Se a primeira estação não possui medições na última semana, o painel verifica as próximas operantes listadas, em ordem de distância. Esgotadas as alternativas recentes, usa a série guardada identificada. O painel identifica a estação, a distância, o período e as lacunas. Uma escolha manual de estação é respeitada. Para Roraima, a A135 consta em pane no catálogo de 29/11/2026. Preservamos 365 dias observados em 2024 na [cópia do CSV do INMET](https://github.com/juliababa/TCC/blob/8630adee81d4a8b9ab6344358e991d6d7c8438f8/data/INMET_database/2024/INMET_N_RR_A135_BOA%20VISTA_01-01-2024_A_31-12-2024.CSV). Um dia sem máxima permanece ausente. A data de coleta dos arquivos locais é 29/11/2026. O arquivo adicional `data/semana_capitais_inmet.json` guarda uma semana de observações recentes de estações de 26 UFs.
 
 ## 7. Funcionamento do Plano B (Modo Offline)
 
@@ -188,7 +194,7 @@ O servidor procura a estação operante mais próxima em todo o Brasil, inclusiv
 
 ## 8. Regra de alerta e histórico anual
 
-O limite diário é a normal de máxima do mês da estação convencional georreferenciada mais próxima da automática + 5 °C. A normal vem da [planilha TMAX do INMET](https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx). A anomalia se baseia na [explicação do INMET para avisos de onda de calor](https://portal.inmet.gov.br/noticias/inmet-emite-alerta-para-onda-de-calor-nos-pr%C3%B3ximos-dias). O TermoCuida usa uma regra acadêmica retrospectiva: três máximas diárias consecutivas estritamente acima dos respectivos limites. Configure a anomalia e a duração em `config/alerta.json`. Falta de referência ou observação limita a classificação.
+O limite diário é a normal de máxima do mês da estação convencional georreferenciada mais próxima da automática + 5 °C. A normal vem da [planilha TMAX do INMET](https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx). A anomalia se baseia na [explicação do INMET para avisos de onda de calor](https://portal.inmet.gov.br/noticias/inmet-emite-alerta-para-onda-de-calor-nos-pr%C3%B3ximos-dias). O TermoCuida usa uma regra acadêmica retrospectiva: três máximas diárias consecutivas iguais ou superiores aos respectivos limites para alerta laranja, e cinco para vermelho. Configure a anomalia e a duração em `config/alerta.json`. Falta de referência ou observação limita a classificação.
 
 O desafio extra apresenta a quantidade de dias em episódios confirmados por ano, com cobertura por estação. Consulte o [método, as fontes geográficas e as limitações](docs/historico-inmet.md).
 

@@ -58,7 +58,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({ alerta, className = ''
           <p className="mt-1 text-sm">
             Limite por mês · {Object.entries(alerta.limites_mensais ?? {}).map(([mes, valor]) =>
               mes.split('-').reverse().join('/') + ' — ' + (valor == null ? 'indisponível' : valor.toLocaleString('pt-BR') + ' °C')
-            ).join(' · ')}. Regra · {alerta.dias_consecutivos_regra} dias consecutivos acima do limite.
+            ).join(' · ')}. Laranja a partir de {alerta.dias_consecutivos_regra} dias e vermelho a partir de {alerta.dias_vermelho} dias consecutivos no limite ou acima dele.
           </p>
         )}
         <p className="mt-1 text-xs">Classificação acadêmica das observações do período. Avisos oficiais são emitidos pelo INMET.</p>

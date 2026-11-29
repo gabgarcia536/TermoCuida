@@ -189,6 +189,11 @@ export async function getTemperaturasEstacao(codigoEstacao, {
       aggregated = resumir();
     }
     if (aggregated.length) {
+        const coletadoEm = new Date().toISOString();
+        for (const row of aggregated) {
+          row.coletado_em = coletadoEm;
+          row.data_coleta = coletadoEm.slice(0, 10);
+        }
         const instancia = horarios.filter(r => (!r.CD_ESTACAO || r.CD_ESTACAO === code) && r.DT_MEDICAO >= inicio &&
           r.DT_MEDICAO <= fim && /^(?:[01]\d|2[0-3])00$/.test(r.HR_MEDICAO) && toFiniteNumber(r.TEM_INS) !== null)
           .sort((a,b) => (a.DT_MEDICAO+a.HR_MEDICAO).localeCompare(b.DT_MEDICAO+b.HR_MEDICAO)).at(-1);
@@ -205,7 +210,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
           periodo_exibido: { inicio, fim },
           serie_7_dias: serie,
           alerta: evaluateHeatAlert(serie, alertaConfig, code),
-          fonte,
+          fonte, coletado_em: coletadoEm, data_coleta: coletadoEm.slice(0, 10),
           ultima_observacao: instancia ? {
             instante_utc: instancia.DT_MEDICAO + 'T' + String(instancia.HR_MEDICAO).slice(0,2) + ':00:00Z',
             temperatura_c: toFiniteNumber(instancia.TEM_INS), umidade_pct: toFiniteNumber(instancia.UMD_INS),
@@ -237,7 +242,10 @@ export async function getTemperaturasEstacao(codigoEstacao, {
   for (const row of candidatos) {
     if (row.codigo_estacao !== code || row.data_referencia > fim || !Number.isFinite(row.temperatura_maxima)) continue;
     const anterior = porData.get(row.data_referencia);
-    if (!anterior || row.registros_validos >= anterior.registros_validos) porData.set(row.data_referencia, row);
+    if (!anterior || row.registros_validos > anterior.registros_validos ||
+        (row.registros_validos === anterior.registros_validos && (row.coletado_em ?? '') >= (anterior.coletado_em ?? ''))) {
+      porData.set(row.data_referencia, row);
+    }
   }
   const datas = [...porData.keys()].sort();
   if (datas.length) {
@@ -248,6 +256,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
       ok: true, disponivel: true, codigo_estacao: code, janela_solicitada: { inicio, fim },
       periodo_exibido: { inicio: serie[0].data_referencia, fim: fimExibido },
       serie_7_dias: serie, alerta: evaluateHeatAlert(serie, alertaConfig, code),
+      data_coleta: porData.get(ultimaData).data_coleta, coletado_em: porData.get(ultimaData).coletado_em ?? null,
       fonte: porData.get(ultimaData).fonte, data_referencia: ultimaData, modo_offline: true,
       aviso_offline: formatOfflineNotice(ultimaData), detalhe_inmet_http: statusInmet,
     };
@@ -349,7 +358,7 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
     }
     if (allRows.length > 0) {
       rows = allRows;
-      fonte = [...new Set(allRows.map(row => row.fonte).filter(Boolean))].join(' | ') || 'Supabase (tabela temperaturas)';
+      fonte = [...new Set(allRows.map(row => row.fonte).filter(Boolean))].join(' | ') || 'Banco de dados (tabela temperaturas)';
     }
   }
 
