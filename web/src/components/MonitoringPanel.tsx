@@ -63,6 +63,14 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
     .filter((v): v is number => v !== null && Number.isFinite(v));
   const picoMax = validMaxList.length > 0 ? Math.max(...validMaxList) : null;
 
+  const diasComMedicao = temperaturas.serie_7_dias.filter((d) => !d.sem_medicao).length;
+  const totalDiasJanela = 7;
+  const alertaComLimiteDefinido = Boolean(
+    temperaturas.alerta.validado &&
+    temperaturas.alerta.limite_temperatura_c !== null &&
+    temperaturas.alerta.nivel !== 'indisponivel'
+  );
+
   return (
     <div className="space-y-6">
       {/* Alerta de Modo Offline / Plano B */}
@@ -110,43 +118,49 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
           <div className="metric-tile accent-rose">
             <p className="metric-tile-title">Pico Máximo no Período</p>
             <div className="metric-tile-val text-red-600 dark:text-red-400 flex items-baseline gap-1">
-              {picoMax !== null ? `${picoMax.toFixed(1)}` : '—'}
-              <span className="text-base font-semibold text-slate-500">°C</span>
+              {picoMax !== null ? (
+                <>
+                  {picoMax.toFixed(1)}
+                  <span className="text-base font-semibold text-slate-500">°C</span>
+                </>
+              ) : (
+                <span className="text-slate-400 font-bold">—</span>
+              )}
             </div>
             <div className="metric-tile-detail">
               <Flame className="w-3.5 h-3.5 text-red-500" />
-              <span>Maior temperatura absoluta</span>
+              <span>{picoMax !== null ? 'Maior temperatura absoluta' : 'Sem medições na janela'}</span>
             </div>
           </div>
 
           <div className="metric-tile accent-emerald">
             <p className="metric-tile-title">Dias com Medição</p>
             <div className="metric-tile-val text-emerald-600 dark:text-emerald-400">
-              {temperaturas.serie_7_dias.filter((d) => !d.sem_medicao).length} de {temperaturas.serie_7_dias.length || 7} dias
+              {diasComMedicao} de {totalDiasJanela} dias
             </div>
             <div className="metric-tile-detail">
               <Layers className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Sem zero artificial em lacunas</span>
+              <span>{diasComMedicao > 0 ? 'Sem zero artificial em lacunas' : 'Sem interpolação fictícia'}</span>
             </div>
           </div>
 
           <div className="metric-tile accent-amber">
             <p className="metric-tile-title">Sequência Atual &gt; Limiar</p>
             <div className="metric-tile-val text-amber-600 dark:text-amber-400">
-              {temperaturas.alerta.validado && temperaturas.alerta.limite_temperatura_c !== null ? (
+              {alertaComLimiteDefinido ? (
                 <>
                   {temperaturas.alerta.maior_sequencia_acima}
                   <span className="text-sm font-semibold text-slate-500 ml-1">dias</span>
                 </>
               ) : (
-                <span className="text-lg font-bold">Indisponível</span>
+                <span className="text-base font-bold text-slate-600 dark:text-slate-300">Indisponível</span>
               )}
             </div>
             <div className="metric-tile-detail">
               <span>
-                {temperaturas.alerta.validado && temperaturas.alerta.limite_temperatura_c !== null
+                {alertaComLimiteDefinido
                   ? `Critério: ${temperaturas.alerta.dias_consecutivos_regra} dias seguidos`
-                  : 'Regra em validação científica'}
+                  : 'Regra sem limiar validado'}
               </span>
             </div>
           </div>
@@ -156,32 +170,67 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
             <div className="metric-tile-val text-sm text-slate-800 dark:text-slate-100 font-mono mt-2 mb-1">
               {temperaturas.periodo_exibido
                 ? `${temperaturas.periodo_exibido.inicio.slice(5)} a ${temperaturas.periodo_exibido.fim.slice(5)}`
-                : '7 dias'}
+                : 'Últimos 7 dias'}
             </div>
             <div className="metric-tile-detail">
               <Calendar className="w-3.5 h-3.5 text-sky-500" />
-              <span>Últimos 7 dias calendários</span>
+              <span>Janela de vigilância contínua</span>
             </div>
           </div>
         </div>
 
-        {/* Conteúdo Central: Gráfico ou Aviso de Indisponibilidade */}
-        {!temperaturas.disponivel ? (
-          <div className="alert-callout indisponivel my-6" role="status">
-            <div>
-              <strong className="text-base font-bold">Medições Indisponíveis para a Estação Atual</strong>
-              <p className="text-sm mt-1">{temperaturas.erro}</p>
-              {estacoesProximas.some((e) => e.codigo_estacao === 'A621') && estacao?.codigo_estacao !== 'A621' && (
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    className="btn-primary-gradient text-xs"
-                    onClick={() => onSelectEstacaoProxima('A621')}
-                  >
-                    Alternar para Estação A621 (Vila Militar — Amostra Local Presente)
-                  </button>
+        {/* Conteúdo Central: Gráfico ou Aviso Estruturado de Ausência de Dados */}
+        {!temperaturas.disponivel || temperaturas.serie_7_dias.length === 0 ? (
+          <div className="p-6 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 my-6 text-slate-700 dark:text-slate-300">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 rounded-xl flex-shrink-0">
+                <Thermometer className="w-6 h-6" />
+              </div>
+              <div className="flex-1 space-y-2">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                    Medições Meteorológicas Indisponíveis para a Estação Vinculada
+                  </h3>
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    HTTP 204 / Sem Amostra Local
+                  </span>
                 </div>
-              )}
+                <p className="text-sm leading-relaxed">
+                  A estação meteorológica mais próxima identificada via cálculo geodésico (Haversine) é{' '}
+                  <strong className="text-slate-900 dark:text-white">
+                    {estacao?.codigo_estacao || '—'} ({estacao?.nome || '—'})
+                  </strong>
+                  , a <strong>{estacao?.distancia_km.toFixed(1)} km</strong> do centroide de {municipio.nome} — {municipio.uf}. No entanto, ela não possui registros de temperatura para a janela de 7 dias selecionada.
+                </p>
+                <div className="p-3 rounded-lg bg-teal-50 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900/50 text-xs text-teal-950 dark:text-teal-200">
+                  <strong className="font-bold">Postura Acadêmica e Integridade dos Dados:</strong> O TermoCuida não inventa temperaturas, não projeta estimativas e não substitui medições inexistentes por zero. A ausência de leituras no INMET é informada fielmente ao usuário.
+                </div>
+
+                {estacoesProximas && estacoesProximas.length > 1 && (
+                  <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <p className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
+                      Outras estações operantes identificadas por proximidade:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {estacoesProximas
+                        .filter((e) => e.codigo_estacao !== estacao?.codigo_estacao)
+                        .slice(0, 3)
+                        .map((outraEstacao) => (
+                          <button
+                            key={outraEstacao.codigo_estacao}
+                            type="button"
+                            onClick={() => onSelectEstacaoProxima(outraEstacao.codigo_estacao)}
+                            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-teal-600 hover:text-teal-700 dark:hover:text-emerald-400 transition-colors shadow-sm inline-flex items-center gap-1.5"
+                          >
+                            <Radio className="w-3 h-3 text-slate-400" />
+                            <span>{outraEstacao.codigo_estacao} — {outraEstacao.nome}</span>
+                            <span className="text-[10px] text-slate-400">({outraEstacao.distancia_km.toFixed(0)} km)</span>
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         ) : (

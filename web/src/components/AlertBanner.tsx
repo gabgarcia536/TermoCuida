@@ -46,14 +46,18 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({ alerta, className = ''
       <div className="flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold tracking-tight text-base">{alerta.titulo}</span>
-          <span className="text-xs uppercase font-extrabold px-2 py-0.5 rounded-full border border-current opacity-80">
-            Nível: {alerta.nivel.toUpperCase()}
+          <span className="text-xs uppercase font-extrabold px-2.5 py-0.5 rounded-full border border-current opacity-90">
+            {alerta.nivel === 'indisponivel' ? 'EM VALIDAÇÃO CIENTÍFICA' : `NÍVEL: ${alerta.nivel.toUpperCase()}`}
           </span>
         </div>
-        <p className="mt-1 text-sm leading-relaxed opacity-90">{alerta.descricao}</p>
-        {alerta.limite_temperatura_c && (
+        <p className="mt-1 text-sm leading-relaxed opacity-95">{alerta.descricao}</p>
+        {alerta.limite_temperatura_c !== null && alerta.validado ? (
           <p className="mt-2 text-xs font-semibold">
             Critério: {alerta.dias_consecutivos_regra} dias consecutivos acima de {alerta.limite_temperatura_c}°C
+          </p>
+        ) : (
+          <p className="mt-2 text-xs font-medium opacity-85">
+            Nota de Rigor Acadêmico: Sem classificação de risco artificial. O cálculo aguarda a definição de limiares baseados em dados históricos do INMET e na literatura epidemiológica.
           </p>
         )}
       </div>
