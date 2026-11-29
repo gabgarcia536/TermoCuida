@@ -99,7 +99,7 @@ test('5. Ausência de medições gera lacuna (null), nunca zero, e interrompe se
 
   const alerta = evaluateHeatAlert(serie, { validado: true, limite_temperatura_c: 35, dias_consecutivos: 3 });
   assert.equal(alerta.maior_sequencia_acima, 2);
-  assert.equal(alerta.nivel, 'laranja');
+  assert.equal(alerta.nivel, 'indisponivel');
 });
 
 test('6. Falha das APIs aciona Plano B com aviso offline e sem substituir municípios sem dados', async () => {
@@ -131,6 +131,7 @@ test('6. Falha das APIs aciona Plano B com aviso offline e sem substituir munic�
   });
   assert.equal(tempSemDados.disponivel, false);
   assert.equal(tempSemDados.modo_offline, true);
+  assert.equal(tempSemDados.data_referencia, null);
 
   // Estação A621 possui amostra real em data/temperaturas_inmet.json.
   const tempA621 = await getTemperaturasEstacao('A621', {
