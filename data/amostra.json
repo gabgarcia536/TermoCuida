@@ -1,0 +1,67 @@
+{
+  "sistema": "TermoCuida",
+  "descricao": "Índice das amostras reais coletadas para operação offline (Plano B).",
+  "data_referencia_geral": "2026-11-28",
+  "arquivos": [
+    {
+      "id": "estacoes_inmet",
+      "arquivo": "estacoes_inmet.json",
+      "fonte": "INMET",
+      "url": "https://apitempo.inmet.gov.br/estacoes/T",
+      "data_coleta": "2026-11-28",
+      "registros": 665,
+      "escopo": "Estações meteorológicas automáticas do Brasil"
+    },
+    {
+      "id": "municipios_ibge",
+      "arquivo": "municipios_ibge.json",
+      "fonte": "IBGE Localidades",
+      "url": "https://servicodados.ibge.gov.br/api/v1/localidades/estados/33/municipios",
+      "data_coleta": "2026-11-28",
+      "registros": 92,
+      "escopo": "Municípios do estado do Rio de Janeiro (UF 33)"
+    },
+    {
+      "id": "metadados_ibge",
+      "arquivo": "metadados_ibge.json",
+      "fonte": "IBGE Censo Demográfico 2022",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/9514/metadados",
+      "data_coleta": "2026-11-28",
+      "escopo": "Metadados do agregado 9514 (população por sexo e idade)"
+    },
+    {
+      "id": "populacao_idosa_ibge",
+      "arquivo": "populacao_idosa_ibge.json",
+      "fonte": "IBGE Censo Demográfico 2022",
+      "url": "https://servicodados.ibge.gov.br/api/v3/agregados/9514/periodos/2022/variaveis/93?localidades=N6%5B3304557%5D&classificacao=2%5B6794%5D%7C287%5B100362,93095,93096,93097,93098,49108,49109,60040,60041,6653%5D%7C286%5B113635%5D",
+      "data_coleta": "2026-11-28",
+      "codigo_ibge": 3304557,
+      "municipio": "Rio de Janeiro",
+      "ano_referencia": 2022
+    },
+    {
+      "id": "temperaturas_inmet",
+      "arquivo": "temperaturas_inmet.json",
+      "fonte": "INMET Tabela de Dados das Estações",
+      "url": "https://tempo.inmet.gov.br/TabelaEstacoes/",
+      "data_coleta": "2026-11-28",
+      "codigo_estacao": "A621",
+      "estacao_nome": "RIO DE JANEIRO - VILA MILITAR",
+      "periodo": {
+        "inicio": "2026-11-21",
+        "fim": "2026-11-27",
+        "fuso_horario": "UTC"
+      },
+      "registros_horarios": 168
+    },
+    {
+      "id": "malhas_rj_ibge",
+      "arquivo": "malhas_rj_ibge.json",
+      "fonte": "IBGE Malhas Territoriais v3",
+      "url": "https://servicodados.ibge.gov.br/api/v3/malhas/estados/33/metadados?intrarregiao=municipio",
+      "data_coleta": "2026-11-29",
+      "registros": 92,
+      "escopo": "Centroides oficiais dos 92 municípios do estado do Rio de Janeiro"
+    }
+  ]
+}

@@ -1,0 +1,1698 @@
+{
+  "fonte": "INMET – Tabela de Dados das Estações",
+  "url_fonte": "https://tempo.inmet.gov.br/TabelaEstacoes/",
+  "origem": "CSV exportado do portal oficial pelo usuário; estação e período identificados pelo print da consulta",
+  "estacao": {
+    "codigo": "A621",
+    "nome": "RIO DE JANEIRO - VILA MILITAR"
+  },
+  "periodo": {
+    "inicio": "2026-11-21",
+    "fim": "2026-11-27",
+    "fuso_horario": "UTC"
+  },
+  "data_coleta": null,
+  "is_teste": false,
+  "registros": [
+    {
+      "data": "2026-11-21",
+      "hora_utc": "00:00",
+      "temperatura_instantanea_c": 27.0,
+      "temperatura_maxima_c": 28.1,
+      "temperatura_minima_c": 27.0,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 82.0,
+      "umidade_minima_pct": 75.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "01:00",
+      "temperatura_instantanea_c": 27.0,
+      "temperatura_maxima_c": 27.3,
+      "temperatura_minima_c": 26.8,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 84.0,
+      "umidade_minima_pct": 81.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "02:00",
+      "temperatura_instantanea_c": 27.0,
+      "temperatura_maxima_c": 27.3,
+      "temperatura_minima_c": 27.0,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 82.0,
+      "umidade_minima_pct": 79.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "03:00",
+      "temperatura_instantanea_c": 26.3,
+      "temperatura_maxima_c": 27.0,
+      "temperatura_minima_c": 26.3,
+      "umidade_instantanea_pct": 86.0,
+      "umidade_maxima_pct": 86.0,
+      "umidade_minima_pct": 82.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "04:00",
+      "temperatura_instantanea_c": 25.6,
+      "temperatura_maxima_c": 27.0,
+      "temperatura_minima_c": 25.5,
+      "umidade_instantanea_pct": 89.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 81.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "05:00",
+      "temperatura_instantanea_c": 26.3,
+      "temperatura_maxima_c": 26.7,
+      "temperatura_minima_c": 25.6,
+      "umidade_instantanea_pct": 85.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 84.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "06:00",
+      "temperatura_instantanea_c": 25.8,
+      "temperatura_maxima_c": 26.4,
+      "temperatura_minima_c": 25.5,
+      "umidade_instantanea_pct": 88.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 85.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "07:00",
+      "temperatura_instantanea_c": 25.6,
+      "temperatura_maxima_c": 26.1,
+      "temperatura_minima_c": 25.6,
+      "umidade_instantanea_pct": 80.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 77.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "08:00",
+      "temperatura_instantanea_c": 24.0,
+      "temperatura_maxima_c": 25.6,
+      "temperatura_minima_c": 24.0,
+      "umidade_instantanea_pct": 90.0,
+      "umidade_maxima_pct": 90.0,
+      "umidade_minima_pct": 80.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "09:00",
+      "temperatura_instantanea_c": 24.9,
+      "temperatura_maxima_c": 24.9,
+      "temperatura_minima_c": 23.6,
+      "umidade_instantanea_pct": 87.0,
+      "umidade_maxima_pct": 92.0,
+      "umidade_minima_pct": 86.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "10:00",
+      "temperatura_instantanea_c": 27.8,
+      "temperatura_maxima_c": 27.8,
+      "temperatura_minima_c": 24.9,
+      "umidade_instantanea_pct": 76.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 76.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "11:00",
+      "temperatura_instantanea_c": 28.6,
+      "temperatura_maxima_c": 28.7,
+      "temperatura_minima_c": 27.6,
+      "umidade_instantanea_pct": 69.0,
+      "umidade_maxima_pct": 77.0,
+      "umidade_minima_pct": 69.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "12:00",
+      "temperatura_instantanea_c": 30.5,
+      "temperatura_maxima_c": 30.8,
+      "temperatura_minima_c": 28.6,
+      "umidade_instantanea_pct": 64.0,
+      "umidade_maxima_pct": 72.0,
+      "umidade_minima_pct": 63.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "13:00",
+      "temperatura_instantanea_c": 31.8,
+      "temperatura_maxima_c": 32.0,
+      "temperatura_minima_c": 30.3,
+      "umidade_instantanea_pct": 59.0,
+      "umidade_maxima_pct": 65.0,
+      "umidade_minima_pct": 59.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "14:00",
+      "temperatura_instantanea_c": 33.6,
+      "temperatura_maxima_c": 33.6,
+      "temperatura_minima_c": 31.8,
+      "umidade_instantanea_pct": 53.0,
+      "umidade_maxima_pct": 62.0,
+      "umidade_minima_pct": 52.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "15:00",
+      "temperatura_instantanea_c": 36.0,
+      "temperatura_maxima_c": 36.0,
+      "temperatura_minima_c": 33.6,
+      "umidade_instantanea_pct": 47.0,
+      "umidade_maxima_pct": 57.0,
+      "umidade_minima_pct": 46.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "16:00",
+      "temperatura_instantanea_c": 36.2,
+      "temperatura_maxima_c": 36.5,
+      "temperatura_minima_c": 35.4,
+      "umidade_instantanea_pct": 42.0,
+      "umidade_maxima_pct": 47.0,
+      "umidade_minima_pct": 40.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "17:00",
+      "temperatura_instantanea_c": 34.3,
+      "temperatura_maxima_c": 37.5,
+      "temperatura_minima_c": 34.2,
+      "umidade_instantanea_pct": 58.0,
+      "umidade_maxima_pct": 58.0,
+      "umidade_minima_pct": 38.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "18:00",
+      "temperatura_instantanea_c": 32.4,
+      "temperatura_maxima_c": 34.3,
+      "temperatura_minima_c": 32.3,
+      "umidade_instantanea_pct": 64.0,
+      "umidade_maxima_pct": 65.0,
+      "umidade_minima_pct": 57.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "19:00",
+      "temperatura_instantanea_c": 31.2,
+      "temperatura_maxima_c": 32.5,
+      "temperatura_minima_c": 31.2,
+      "umidade_instantanea_pct": 67.0,
+      "umidade_maxima_pct": 68.0,
+      "umidade_minima_pct": 64.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "20:00",
+      "temperatura_instantanea_c": 29.3,
+      "temperatura_maxima_c": 31.2,
+      "temperatura_minima_c": 29.2,
+      "umidade_instantanea_pct": 73.0,
+      "umidade_maxima_pct": 75.0,
+      "umidade_minima_pct": 67.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "21:00",
+      "temperatura_instantanea_c": 28.5,
+      "temperatura_maxima_c": 29.6,
+      "temperatura_minima_c": 28.5,
+      "umidade_instantanea_pct": 74.0,
+      "umidade_maxima_pct": 74.0,
+      "umidade_minima_pct": 71.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "22:00",
+      "temperatura_instantanea_c": 28.1,
+      "temperatura_maxima_c": 28.5,
+      "temperatura_minima_c": 28.0,
+      "umidade_instantanea_pct": 77.0,
+      "umidade_maxima_pct": 77.0,
+      "umidade_minima_pct": 74.0
+    },
+    {
+      "data": "2026-11-21",
+      "hora_utc": "23:00",
+      "temperatura_instantanea_c": 27.5,
+      "temperatura_maxima_c": 28.1,
+      "temperatura_minima_c": 26.8,
+      "umidade_instantanea_pct": 79.0,
+      "umidade_maxima_pct": 82.0,
+      "umidade_minima_pct": 76.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "00:00",
+      "temperatura_instantanea_c": 25.8,
+      "temperatura_maxima_c": 27.6,
+      "temperatura_minima_c": 25.7,
+      "umidade_instantanea_pct": 89.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 79.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "01:00",
+      "temperatura_instantanea_c": 26.1,
+      "temperatura_maxima_c": 27.3,
+      "temperatura_minima_c": 25.8,
+      "umidade_instantanea_pct": 85.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 82.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "02:00",
+      "temperatura_instantanea_c": 25.9,
+      "temperatura_maxima_c": 26.9,
+      "temperatura_minima_c": 25.8,
+      "umidade_instantanea_pct": 88.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 82.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "03:00",
+      "temperatura_instantanea_c": 25.0,
+      "temperatura_maxima_c": 26.3,
+      "temperatura_minima_c": 25.0,
+      "umidade_instantanea_pct": 91.0,
+      "umidade_maxima_pct": 91.0,
+      "umidade_minima_pct": 86.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "04:00",
+      "temperatura_instantanea_c": 24.6,
+      "temperatura_maxima_c": 25.1,
+      "temperatura_minima_c": 24.6,
+      "umidade_instantanea_pct": 93.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 91.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "05:00",
+      "temperatura_instantanea_c": 24.2,
+      "temperatura_maxima_c": 24.8,
+      "temperatura_minima_c": 24.2,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 93.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "06:00",
+      "temperatura_instantanea_c": 24.1,
+      "temperatura_maxima_c": 25.0,
+      "temperatura_minima_c": 23.9,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 92.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "07:00",
+      "temperatura_instantanea_c": 24.7,
+      "temperatura_maxima_c": 24.8,
+      "temperatura_minima_c": 24.1,
+      "umidade_instantanea_pct": 92.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 92.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "08:00",
+      "temperatura_instantanea_c": 23.9,
+      "temperatura_maxima_c": 24.7,
+      "temperatura_minima_c": 23.8,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 92.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "09:00",
+      "temperatura_instantanea_c": 25.5,
+      "temperatura_maxima_c": 25.5,
+      "temperatura_minima_c": 23.8,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "10:00",
+      "temperatura_instantanea_c": 27.4,
+      "temperatura_maxima_c": 27.4,
+      "temperatura_minima_c": 25.5,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 80.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "11:00",
+      "temperatura_instantanea_c": 29.3,
+      "temperatura_maxima_c": 29.3,
+      "temperatura_minima_c": 27.4,
+      "umidade_instantanea_pct": 70.0,
+      "umidade_maxima_pct": 82.0,
+      "umidade_minima_pct": 70.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "12:00",
+      "temperatura_instantanea_c": 30.6,
+      "temperatura_maxima_c": 30.8,
+      "temperatura_minima_c": 29.1,
+      "umidade_instantanea_pct": 65.0,
+      "umidade_maxima_pct": 73.0,
+      "umidade_minima_pct": 65.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "13:00",
+      "temperatura_instantanea_c": 32.8,
+      "temperatura_maxima_c": 32.9,
+      "temperatura_minima_c": 30.5,
+      "umidade_instantanea_pct": 58.0,
+      "umidade_maxima_pct": 68.0,
+      "umidade_minima_pct": 56.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "14:00",
+      "temperatura_instantanea_c": 32.9,
+      "temperatura_maxima_c": 33.6,
+      "temperatura_minima_c": 32.3,
+      "umidade_instantanea_pct": 59.0,
+      "umidade_maxima_pct": 61.0,
+      "umidade_minima_pct": 55.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "15:00",
+      "temperatura_instantanea_c": 34.3,
+      "temperatura_maxima_c": 34.3,
+      "temperatura_minima_c": 32.7,
+      "umidade_instantanea_pct": 59.0,
+      "umidade_maxima_pct": 63.0,
+      "umidade_minima_pct": 54.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "16:00",
+      "temperatura_instantanea_c": 34.1,
+      "temperatura_maxima_c": 34.9,
+      "temperatura_minima_c": 33.6,
+      "umidade_instantanea_pct": 56.0,
+      "umidade_maxima_pct": 59.0,
+      "umidade_minima_pct": 54.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "17:00",
+      "temperatura_instantanea_c": 32.6,
+      "temperatura_maxima_c": 34.7,
+      "temperatura_minima_c": 32.5,
+      "umidade_instantanea_pct": 63.0,
+      "umidade_maxima_pct": 65.0,
+      "umidade_minima_pct": 56.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "18:00",
+      "temperatura_instantanea_c": 30.2,
+      "temperatura_maxima_c": 32.6,
+      "temperatura_minima_c": 30.2,
+      "umidade_instantanea_pct": 70.0,
+      "umidade_maxima_pct": 70.0,
+      "umidade_minima_pct": 63.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "19:00",
+      "temperatura_instantanea_c": 29.3,
+      "temperatura_maxima_c": 30.3,
+      "temperatura_minima_c": 29.3,
+      "umidade_instantanea_pct": 72.0,
+      "umidade_maxima_pct": 74.0,
+      "umidade_minima_pct": 70.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "20:00",
+      "temperatura_instantanea_c": 29.0,
+      "temperatura_maxima_c": 29.3,
+      "temperatura_minima_c": 29.0,
+      "umidade_instantanea_pct": 70.0,
+      "umidade_maxima_pct": 73.0,
+      "umidade_minima_pct": 69.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "21:00",
+      "temperatura_instantanea_c": 28.4,
+      "temperatura_maxima_c": 29.0,
+      "temperatura_minima_c": 28.4,
+      "umidade_instantanea_pct": 71.0,
+      "umidade_maxima_pct": 72.0,
+      "umidade_minima_pct": 69.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "22:00",
+      "temperatura_instantanea_c": 27.9,
+      "temperatura_maxima_c": 29.0,
+      "temperatura_minima_c": 27.9,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 82.0,
+      "umidade_minima_pct": 70.0
+    },
+    {
+      "data": "2026-11-22",
+      "hora_utc": "23:00",
+      "temperatura_instantanea_c": 25.9,
+      "temperatura_maxima_c": 27.9,
+      "temperatura_minima_c": 25.9,
+      "umidade_instantanea_pct": 88.0,
+      "umidade_maxima_pct": 91.0,
+      "umidade_minima_pct": 82.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "00:00",
+      "temperatura_instantanea_c": 26.3,
+      "temperatura_maxima_c": 26.3,
+      "temperatura_minima_c": 25.3,
+      "umidade_instantanea_pct": 90.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 88.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "01:00",
+      "temperatura_instantanea_c": 26.5,
+      "temperatura_maxima_c": 26.6,
+      "temperatura_minima_c": 26.0,
+      "umidade_instantanea_pct": 87.0,
+      "umidade_maxima_pct": 92.0,
+      "umidade_minima_pct": 86.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "02:00",
+      "temperatura_instantanea_c": 25.6,
+      "temperatura_maxima_c": 26.8,
+      "temperatura_minima_c": 25.4,
+      "umidade_instantanea_pct": 93.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 84.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "03:00",
+      "temperatura_instantanea_c": 25.5,
+      "temperatura_maxima_c": 25.8,
+      "temperatura_minima_c": 25.4,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 93.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "04:00",
+      "temperatura_instantanea_c": 26.5,
+      "temperatura_maxima_c": 26.8,
+      "temperatura_minima_c": 25.5,
+      "umidade_instantanea_pct": 87.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 86.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "05:00",
+      "temperatura_instantanea_c": 26.3,
+      "temperatura_maxima_c": 26.6,
+      "temperatura_minima_c": 26.3,
+      "umidade_instantanea_pct": 88.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 87.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "06:00",
+      "temperatura_instantanea_c": 26.4,
+      "temperatura_maxima_c": 26.6,
+      "temperatura_minima_c": 26.3,
+      "umidade_instantanea_pct": 86.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 85.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "07:00",
+      "temperatura_instantanea_c": 26.1,
+      "temperatura_maxima_c": 26.6,
+      "temperatura_minima_c": 26.1,
+      "umidade_instantanea_pct": 87.0,
+      "umidade_maxima_pct": 87.0,
+      "umidade_minima_pct": 84.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "08:00",
+      "temperatura_instantanea_c": 25.4,
+      "temperatura_maxima_c": 26.1,
+      "temperatura_minima_c": 25.0,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 88.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "09:00",
+      "temperatura_instantanea_c": 25.1,
+      "temperatura_maxima_c": 25.4,
+      "temperatura_minima_c": 25.1,
+      "umidade_instantanea_pct": 93.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 92.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "10:00",
+      "temperatura_instantanea_c": 25.5,
+      "temperatura_maxima_c": 25.6,
+      "temperatura_minima_c": 25.1,
+      "umidade_instantanea_pct": 92.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 89.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "11:00",
+      "temperatura_instantanea_c": 26.4,
+      "temperatura_maxima_c": 26.5,
+      "temperatura_minima_c": 25.5,
+      "umidade_instantanea_pct": 90.0,
+      "umidade_maxima_pct": 92.0,
+      "umidade_minima_pct": 89.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "12:00",
+      "temperatura_instantanea_c": 26.5,
+      "temperatura_maxima_c": 26.5,
+      "temperatura_minima_c": 26.2,
+      "umidade_instantanea_pct": 89.0,
+      "umidade_maxima_pct": 92.0,
+      "umidade_minima_pct": 88.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "13:00",
+      "temperatura_instantanea_c": 28.3,
+      "temperatura_maxima_c": 28.3,
+      "temperatura_minima_c": 26.5,
+      "umidade_instantanea_pct": 79.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 78.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "14:00",
+      "temperatura_instantanea_c": 30.8,
+      "temperatura_maxima_c": 30.8,
+      "temperatura_minima_c": 28.3,
+      "umidade_instantanea_pct": 67.0,
+      "umidade_maxima_pct": 80.0,
+      "umidade_minima_pct": 67.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "15:00",
+      "temperatura_instantanea_c": 32.2,
+      "temperatura_maxima_c": 32.4,
+      "temperatura_minima_c": 30.6,
+      "umidade_instantanea_pct": 61.0,
+      "umidade_maxima_pct": 70.0,
+      "umidade_minima_pct": 59.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "16:00",
+      "temperatura_instantanea_c": 32.8,
+      "temperatura_maxima_c": 33.4,
+      "temperatura_minima_c": 32.0,
+      "umidade_instantanea_pct": 55.0,
+      "umidade_maxima_pct": 63.0,
+      "umidade_minima_pct": 54.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "17:00",
+      "temperatura_instantanea_c": 35.0,
+      "temperatura_maxima_c": 35.0,
+      "temperatura_minima_c": 32.8,
+      "umidade_instantanea_pct": 50.0,
+      "umidade_maxima_pct": 61.0,
+      "umidade_minima_pct": 50.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "18:00",
+      "temperatura_instantanea_c": 35.2,
+      "temperatura_maxima_c": 35.3,
+      "temperatura_minima_c": 34.6,
+      "umidade_instantanea_pct": 51.0,
+      "umidade_maxima_pct": 53.0,
+      "umidade_minima_pct": 48.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "19:00",
+      "temperatura_instantanea_c": 32.3,
+      "temperatura_maxima_c": 35.4,
+      "temperatura_minima_c": 32.3,
+      "umidade_instantanea_pct": 65.0,
+      "umidade_maxima_pct": 65.0,
+      "umidade_minima_pct": 48.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "20:00",
+      "temperatura_instantanea_c": 30.2,
+      "temperatura_maxima_c": 32.3,
+      "temperatura_minima_c": 30.1,
+      "umidade_instantanea_pct": 74.0,
+      "umidade_maxima_pct": 74.0,
+      "umidade_minima_pct": 65.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "21:00",
+      "temperatura_instantanea_c": 28.9,
+      "temperatura_maxima_c": 30.3,
+      "temperatura_minima_c": 28.8,
+      "umidade_instantanea_pct": 76.0,
+      "umidade_maxima_pct": 77.0,
+      "umidade_minima_pct": 73.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "22:00",
+      "temperatura_instantanea_c": 28.6,
+      "temperatura_maxima_c": 29.1,
+      "temperatura_minima_c": 28.5,
+      "umidade_instantanea_pct": 76.0,
+      "umidade_maxima_pct": 76.0,
+      "umidade_minima_pct": 74.0
+    },
+    {
+      "data": "2026-11-23",
+      "hora_utc": "23:00",
+      "temperatura_instantanea_c": 27.5,
+      "temperatura_maxima_c": 28.6,
+      "temperatura_minima_c": 27.5,
+      "umidade_instantanea_pct": 77.0,
+      "umidade_maxima_pct": 78.0,
+      "umidade_minima_pct": 73.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "00:00",
+      "temperatura_instantanea_c": 25.7,
+      "temperatura_maxima_c": 27.5,
+      "temperatura_minima_c": 25.2,
+      "umidade_instantanea_pct": 92.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 77.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "01:00",
+      "temperatura_instantanea_c": 25.3,
+      "temperatura_maxima_c": 25.8,
+      "temperatura_minima_c": 25.3,
+      "umidade_instantanea_pct": 92.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 91.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "02:00",
+      "temperatura_instantanea_c": 25.4,
+      "temperatura_maxima_c": 25.7,
+      "temperatura_minima_c": 25.3,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 92.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "03:00",
+      "temperatura_instantanea_c": 25.3,
+      "temperatura_maxima_c": 25.4,
+      "temperatura_minima_c": 25.2,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "04:00",
+      "temperatura_instantanea_c": 25.3,
+      "temperatura_maxima_c": 25.4,
+      "temperatura_minima_c": 25.1,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "05:00",
+      "temperatura_instantanea_c": 25.0,
+      "temperatura_maxima_c": 25.5,
+      "temperatura_minima_c": 25.0,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "06:00",
+      "temperatura_instantanea_c": 25.2,
+      "temperatura_maxima_c": 25.2,
+      "temperatura_minima_c": 25.0,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "07:00",
+      "temperatura_instantanea_c": 25.2,
+      "temperatura_maxima_c": 25.4,
+      "temperatura_minima_c": 25.2,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "08:00",
+      "temperatura_instantanea_c": 24.9,
+      "temperatura_maxima_c": 25.3,
+      "temperatura_minima_c": 24.9,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "09:00",
+      "temperatura_instantanea_c": 25.3,
+      "temperatura_maxima_c": 25.3,
+      "temperatura_minima_c": 24.9,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "10:00",
+      "temperatura_instantanea_c": 27.4,
+      "temperatura_maxima_c": 27.4,
+      "temperatura_minima_c": 25.3,
+      "umidade_instantanea_pct": 89.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 89.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "11:00",
+      "temperatura_instantanea_c": 28.1,
+      "temperatura_maxima_c": 28.1,
+      "temperatura_minima_c": 27.3,
+      "umidade_instantanea_pct": 83.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 81.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "12:00",
+      "temperatura_instantanea_c": 29.7,
+      "temperatura_maxima_c": 29.8,
+      "temperatura_minima_c": 28.1,
+      "umidade_instantanea_pct": 74.0,
+      "umidade_maxima_pct": 84.0,
+      "umidade_minima_pct": 73.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "13:00",
+      "temperatura_instantanea_c": 30.9,
+      "temperatura_maxima_c": 30.9,
+      "temperatura_minima_c": 29.3,
+      "umidade_instantanea_pct": 70.0,
+      "umidade_maxima_pct": 77.0,
+      "umidade_minima_pct": 67.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "14:00",
+      "temperatura_instantanea_c": 33.2,
+      "temperatura_maxima_c": 33.2,
+      "temperatura_minima_c": 31.0,
+      "umidade_instantanea_pct": 61.0,
+      "umidade_maxima_pct": 70.0,
+      "umidade_minima_pct": 61.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "15:00",
+      "temperatura_instantanea_c": 34.7,
+      "temperatura_maxima_c": 34.8,
+      "temperatura_minima_c": 32.8,
+      "umidade_instantanea_pct": 54.0,
+      "umidade_maxima_pct": 64.0,
+      "umidade_minima_pct": 54.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "16:00",
+      "temperatura_instantanea_c": 36.1,
+      "temperatura_maxima_c": 36.7,
+      "temperatura_minima_c": 34.5,
+      "umidade_instantanea_pct": 48.0,
+      "umidade_maxima_pct": 57.0,
+      "umidade_minima_pct": 46.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "17:00",
+      "temperatura_instantanea_c": 36.9,
+      "temperatura_maxima_c": 37.3,
+      "temperatura_minima_c": 35.8,
+      "umidade_instantanea_pct": 42.0,
+      "umidade_maxima_pct": 49.0,
+      "umidade_minima_pct": 41.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "18:00",
+      "temperatura_instantanea_c": 37.2,
+      "temperatura_maxima_c": 37.7,
+      "temperatura_minima_c": 36.8,
+      "umidade_instantanea_pct": 47.0,
+      "umidade_maxima_pct": 47.0,
+      "umidade_minima_pct": 40.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "19:00",
+      "temperatura_instantanea_c": 35.4,
+      "temperatura_maxima_c": 37.8,
+      "temperatura_minima_c": 35.4,
+      "umidade_instantanea_pct": 53.0,
+      "umidade_maxima_pct": 54.0,
+      "umidade_minima_pct": 44.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "20:00",
+      "temperatura_instantanea_c": 33.8,
+      "temperatura_maxima_c": 35.4,
+      "temperatura_minima_c": 33.6,
+      "umidade_instantanea_pct": 61.0,
+      "umidade_maxima_pct": 62.0,
+      "umidade_minima_pct": 53.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "21:00",
+      "temperatura_instantanea_c": 31.9,
+      "temperatura_maxima_c": 34.0,
+      "temperatura_minima_c": 31.9,
+      "umidade_instantanea_pct": 68.0,
+      "umidade_maxima_pct": 68.0,
+      "umidade_minima_pct": 60.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "22:00",
+      "temperatura_instantanea_c": 29.4,
+      "temperatura_maxima_c": 31.9,
+      "temperatura_minima_c": 29.1,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 83.0,
+      "umidade_minima_pct": 68.0
+    },
+    {
+      "data": "2026-11-24",
+      "hora_utc": "23:00",
+      "temperatura_instantanea_c": 29.2,
+      "temperatura_maxima_c": 29.8,
+      "temperatura_minima_c": 29.0,
+      "umidade_instantanea_pct": 83.0,
+      "umidade_maxima_pct": 84.0,
+      "umidade_minima_pct": 79.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "00:00",
+      "temperatura_instantanea_c": 29.2,
+      "temperatura_maxima_c": 30.1,
+      "temperatura_minima_c": 29.2,
+      "umidade_instantanea_pct": 79.0,
+      "umidade_maxima_pct": 83.0,
+      "umidade_minima_pct": 76.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "01:00",
+      "temperatura_instantanea_c": 28.6,
+      "temperatura_maxima_c": 29.2,
+      "temperatura_minima_c": 28.5,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 82.0,
+      "umidade_minima_pct": 79.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "02:00",
+      "temperatura_instantanea_c": 28.3,
+      "temperatura_maxima_c": 28.7,
+      "temperatura_minima_c": 28.3,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 83.0,
+      "umidade_minima_pct": 81.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "03:00",
+      "temperatura_instantanea_c": 27.6,
+      "temperatura_maxima_c": 28.3,
+      "temperatura_minima_c": 27.6,
+      "umidade_instantanea_pct": 86.0,
+      "umidade_maxima_pct": 86.0,
+      "umidade_minima_pct": 82.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "04:00",
+      "temperatura_instantanea_c": 27.3,
+      "temperatura_maxima_c": 27.8,
+      "temperatura_minima_c": 27.3,
+      "umidade_instantanea_pct": 89.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 86.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "05:00",
+      "temperatura_instantanea_c": 26.9,
+      "temperatura_maxima_c": 27.6,
+      "temperatura_minima_c": 26.9,
+      "umidade_instantanea_pct": 89.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 87.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "06:00",
+      "temperatura_instantanea_c": 26.2,
+      "temperatura_maxima_c": 26.9,
+      "temperatura_minima_c": 26.2,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 89.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "07:00",
+      "temperatura_instantanea_c": 27.1,
+      "temperatura_maxima_c": 27.3,
+      "temperatura_minima_c": 26.1,
+      "umidade_instantanea_pct": 90.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 90.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "08:00",
+      "temperatura_instantanea_c": 30.6,
+      "temperatura_maxima_c": 31.5,
+      "temperatura_minima_c": 27.0,
+      "umidade_instantanea_pct": 64.0,
+      "umidade_maxima_pct": 90.0,
+      "umidade_minima_pct": 59.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "09:00",
+      "temperatura_instantanea_c": 28.3,
+      "temperatura_maxima_c": 30.6,
+      "temperatura_minima_c": 28.3,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 82.0,
+      "umidade_minima_pct": 64.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "10:00",
+      "temperatura_instantanea_c": 27.7,
+      "temperatura_maxima_c": 28.3,
+      "temperatura_minima_c": 27.4,
+      "umidade_instantanea_pct": 88.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 82.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "11:00",
+      "temperatura_instantanea_c": 27.7,
+      "temperatura_maxima_c": 28.3,
+      "temperatura_minima_c": 27.4,
+      "umidade_instantanea_pct": 83.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 81.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "12:00",
+      "temperatura_instantanea_c": 27.8,
+      "temperatura_maxima_c": 28.0,
+      "temperatura_minima_c": 27.5,
+      "umidade_instantanea_pct": 83.0,
+      "umidade_maxima_pct": 85.0,
+      "umidade_minima_pct": 83.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "13:00",
+      "temperatura_instantanea_c": 28.8,
+      "temperatura_maxima_c": 28.8,
+      "temperatura_minima_c": 27.7,
+      "umidade_instantanea_pct": 80.0,
+      "umidade_maxima_pct": 85.0,
+      "umidade_minima_pct": 79.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "14:00",
+      "temperatura_instantanea_c": 31.8,
+      "temperatura_maxima_c": 31.8,
+      "temperatura_minima_c": 28.7,
+      "umidade_instantanea_pct": 65.0,
+      "umidade_maxima_pct": 81.0,
+      "umidade_minima_pct": 63.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "15:00",
+      "temperatura_instantanea_c": 32.6,
+      "temperatura_maxima_c": 32.6,
+      "temperatura_minima_c": 31.3,
+      "umidade_instantanea_pct": 58.0,
+      "umidade_maxima_pct": 70.0,
+      "umidade_minima_pct": 58.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "16:00",
+      "temperatura_instantanea_c": 30.9,
+      "temperatura_maxima_c": 33.5,
+      "temperatura_minima_c": 30.4,
+      "umidade_instantanea_pct": 74.0,
+      "umidade_maxima_pct": 75.0,
+      "umidade_minima_pct": 53.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "17:00",
+      "temperatura_instantanea_c": 32.5,
+      "temperatura_maxima_c": 33.1,
+      "temperatura_minima_c": 30.9,
+      "umidade_instantanea_pct": 61.0,
+      "umidade_maxima_pct": 74.0,
+      "umidade_minima_pct": 58.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "18:00",
+      "temperatura_instantanea_c": 33.3,
+      "temperatura_maxima_c": 33.9,
+      "temperatura_minima_c": 32.3,
+      "umidade_instantanea_pct": 55.0,
+      "umidade_maxima_pct": 63.0,
+      "umidade_minima_pct": 55.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "19:00",
+      "temperatura_instantanea_c": 33.3,
+      "temperatura_maxima_c": 33.7,
+      "temperatura_minima_c": 33.1,
+      "umidade_instantanea_pct": 53.0,
+      "umidade_maxima_pct": 55.0,
+      "umidade_minima_pct": 51.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "20:00",
+      "temperatura_instantanea_c": 31.5,
+      "temperatura_maxima_c": 33.3,
+      "temperatura_minima_c": 31.5,
+      "umidade_instantanea_pct": 58.0,
+      "umidade_maxima_pct": 58.0,
+      "umidade_minima_pct": 52.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "21:00",
+      "temperatura_instantanea_c": 29.9,
+      "temperatura_maxima_c": 31.5,
+      "temperatura_minima_c": 29.9,
+      "umidade_instantanea_pct": 65.0,
+      "umidade_maxima_pct": 65.0,
+      "umidade_minima_pct": 58.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "22:00",
+      "temperatura_instantanea_c": 28.4,
+      "temperatura_maxima_c": 29.9,
+      "temperatura_minima_c": 28.2,
+      "umidade_instantanea_pct": 74.0,
+      "umidade_maxima_pct": 75.0,
+      "umidade_minima_pct": 65.0
+    },
+    {
+      "data": "2026-11-25",
+      "hora_utc": "23:00",
+      "temperatura_instantanea_c": 27.3,
+      "temperatura_maxima_c": 28.6,
+      "temperatura_minima_c": 27.3,
+      "umidade_instantanea_pct": 85.0,
+      "umidade_maxima_pct": 85.0,
+      "umidade_minima_pct": 74.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "00:00",
+      "temperatura_instantanea_c": 25.6,
+      "temperatura_maxima_c": 27.3,
+      "temperatura_minima_c": 25.5,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 85.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "01:00",
+      "temperatura_instantanea_c": 25.6,
+      "temperatura_maxima_c": 25.6,
+      "temperatura_minima_c": 25.4,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "02:00",
+      "temperatura_instantanea_c": 25.6,
+      "temperatura_maxima_c": 25.6,
+      "temperatura_minima_c": 25.4,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "03:00",
+      "temperatura_instantanea_c": 25.4,
+      "temperatura_maxima_c": 25.9,
+      "temperatura_minima_c": 25.4,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "04:00",
+      "temperatura_instantanea_c": 24.9,
+      "temperatura_maxima_c": 25.4,
+      "temperatura_minima_c": 24.9,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "05:00",
+      "temperatura_instantanea_c": 24.4,
+      "temperatura_maxima_c": 25.0,
+      "temperatura_minima_c": 24.4,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "06:00",
+      "temperatura_instantanea_c": 23.7,
+      "temperatura_maxima_c": 24.4,
+      "temperatura_minima_c": 23.6,
+      "umidade_instantanea_pct": 97.0,
+      "umidade_maxima_pct": 97.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "07:00",
+      "temperatura_instantanea_c": 23.5,
+      "temperatura_maxima_c": 23.8,
+      "temperatura_minima_c": 23.4,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 97.0,
+      "umidade_minima_pct": 96.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "08:00",
+      "temperatura_instantanea_c": 23.3,
+      "temperatura_maxima_c": 23.5,
+      "temperatura_minima_c": 23.0,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "09:00",
+      "temperatura_instantanea_c": 24.3,
+      "temperatura_maxima_c": 24.3,
+      "temperatura_minima_c": 23.3,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "10:00",
+      "temperatura_instantanea_c": 23.8,
+      "temperatura_maxima_c": 24.3,
+      "temperatura_minima_c": 23.8,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "11:00",
+      "temperatura_instantanea_c": 24.6,
+      "temperatura_maxima_c": 24.6,
+      "temperatura_minima_c": 23.8,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "12:00",
+      "temperatura_instantanea_c": 24.2,
+      "temperatura_maxima_c": 24.8,
+      "temperatura_minima_c": 24.2,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 93.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "13:00",
+      "temperatura_instantanea_c": 24.3,
+      "temperatura_maxima_c": 24.6,
+      "temperatura_minima_c": 24.0,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 94.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "14:00",
+      "temperatura_instantanea_c": 24.8,
+      "temperatura_maxima_c": 24.9,
+      "temperatura_minima_c": 24.3,
+      "umidade_instantanea_pct": 93.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 93.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "15:00",
+      "temperatura_instantanea_c": 25.3,
+      "temperatura_maxima_c": 25.5,
+      "temperatura_minima_c": 24.8,
+      "umidade_instantanea_pct": 86.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 86.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "16:00",
+      "temperatura_instantanea_c": 25.3,
+      "temperatura_maxima_c": 25.6,
+      "temperatura_minima_c": 24.9,
+      "umidade_instantanea_pct": 85.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 83.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "17:00",
+      "temperatura_instantanea_c": 24.5,
+      "temperatura_maxima_c": 25.7,
+      "temperatura_minima_c": 24.5,
+      "umidade_instantanea_pct": 87.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 83.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "18:00",
+      "temperatura_instantanea_c": 23.8,
+      "temperatura_maxima_c": 24.5,
+      "temperatura_minima_c": 23.7,
+      "umidade_instantanea_pct": 89.0,
+      "umidade_maxima_pct": 90.0,
+      "umidade_minima_pct": 86.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "19:00",
+      "temperatura_instantanea_c": 23.9,
+      "temperatura_maxima_c": 23.9,
+      "temperatura_minima_c": 23.4,
+      "umidade_instantanea_pct": 84.0,
+      "umidade_maxima_pct": 89.0,
+      "umidade_minima_pct": 84.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "20:00",
+      "temperatura_instantanea_c": 23.7,
+      "temperatura_maxima_c": 24.0,
+      "temperatura_minima_c": 23.4,
+      "umidade_instantanea_pct": 83.0,
+      "umidade_maxima_pct": 86.0,
+      "umidade_minima_pct": 81.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "21:00",
+      "temperatura_instantanea_c": 23.5,
+      "temperatura_maxima_c": 24.1,
+      "temperatura_minima_c": 23.3,
+      "umidade_instantanea_pct": 82.0,
+      "umidade_maxima_pct": 83.0,
+      "umidade_minima_pct": 76.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "22:00",
+      "temperatura_instantanea_c": 22.5,
+      "temperatura_maxima_c": 23.6,
+      "temperatura_minima_c": 22.3,
+      "umidade_instantanea_pct": 91.0,
+      "umidade_maxima_pct": 91.0,
+      "umidade_minima_pct": 81.0
+    },
+    {
+      "data": "2026-11-26",
+      "hora_utc": "23:00",
+      "temperatura_instantanea_c": 22.6,
+      "temperatura_maxima_c": 22.6,
+      "temperatura_minima_c": 22.0,
+      "umidade_instantanea_pct": 91.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 90.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "00:00",
+      "temperatura_instantanea_c": 21.3,
+      "temperatura_maxima_c": 23.0,
+      "temperatura_minima_c": 21.3,
+      "umidade_instantanea_pct": 91.0,
+      "umidade_maxima_pct": 92.0,
+      "umidade_minima_pct": 82.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "01:00",
+      "temperatura_instantanea_c": 21.2,
+      "temperatura_maxima_c": 21.6,
+      "temperatura_minima_c": 21.1,
+      "umidade_instantanea_pct": 93.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 90.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "02:00",
+      "temperatura_instantanea_c": 21.8,
+      "temperatura_maxima_c": 21.8,
+      "temperatura_minima_c": 21.1,
+      "umidade_instantanea_pct": 94.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 92.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "03:00",
+      "temperatura_instantanea_c": 21.8,
+      "temperatura_maxima_c": 22.4,
+      "temperatura_minima_c": 21.8,
+      "umidade_instantanea_pct": 91.0,
+      "umidade_maxima_pct": 94.0,
+      "umidade_minima_pct": 88.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "04:00",
+      "temperatura_instantanea_c": 21.1,
+      "temperatura_maxima_c": 21.9,
+      "temperatura_minima_c": 21.1,
+      "umidade_instantanea_pct": 95.0,
+      "umidade_maxima_pct": 95.0,
+      "umidade_minima_pct": 91.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "05:00",
+      "temperatura_instantanea_c": 20.4,
+      "temperatura_maxima_c": 21.1,
+      "temperatura_minima_c": 20.4,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 95.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "06:00",
+      "temperatura_instantanea_c": 20.6,
+      "temperatura_maxima_c": 20.8,
+      "temperatura_minima_c": 20.4,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 97.0,
+      "umidade_minima_pct": 96.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "07:00",
+      "temperatura_instantanea_c": 20.0,
+      "temperatura_maxima_c": 20.6,
+      "temperatura_minima_c": 20.0,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 97.0,
+      "umidade_minima_pct": 96.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "08:00",
+      "temperatura_instantanea_c": 20.3,
+      "temperatura_maxima_c": 20.3,
+      "temperatura_minima_c": 19.9,
+      "umidade_instantanea_pct": 97.0,
+      "umidade_maxima_pct": 97.0,
+      "umidade_minima_pct": 96.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "09:00",
+      "temperatura_instantanea_c": 21.3,
+      "temperatura_maxima_c": 21.4,
+      "temperatura_minima_c": 20.3,
+      "umidade_instantanea_pct": 96.0,
+      "umidade_maxima_pct": 97.0,
+      "umidade_minima_pct": 96.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "10:00",
+      "temperatura_instantanea_c": 22.4,
+      "temperatura_maxima_c": 22.4,
+      "temperatura_minima_c": 21.3,
+      "umidade_instantanea_pct": 90.0,
+      "umidade_maxima_pct": 96.0,
+      "umidade_minima_pct": 90.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "11:00",
+      "temperatura_instantanea_c": 22.4,
+      "temperatura_maxima_c": 22.4,
+      "temperatura_minima_c": 21.8,
+      "umidade_instantanea_pct": 90.0,
+      "umidade_maxima_pct": 93.0,
+      "umidade_minima_pct": 89.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "12:00",
+      "temperatura_instantanea_c": 22.9,
+      "temperatura_maxima_c": 23.0,
+      "temperatura_minima_c": 22.3,
+      "umidade_instantanea_pct": 81.0,
+      "umidade_maxima_pct": 90.0,
+      "umidade_minima_pct": 80.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "13:00",
+      "temperatura_instantanea_c": 23.0,
+      "temperatura_maxima_c": 23.2,
+      "temperatura_minima_c": 22.9,
+      "umidade_instantanea_pct": 76.0,
+      "umidade_maxima_pct": 82.0,
+      "umidade_minima_pct": 76.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "14:00",
+      "temperatura_instantanea_c": 24.2,
+      "temperatura_maxima_c": 24.2,
+      "temperatura_minima_c": 23.0,
+      "umidade_instantanea_pct": 70.0,
+      "umidade_maxima_pct": 78.0,
+      "umidade_minima_pct": 70.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "15:00",
+      "temperatura_instantanea_c": 24.1,
+      "temperatura_maxima_c": 24.7,
+      "temperatura_minima_c": 24.0,
+      "umidade_instantanea_pct": 68.0,
+      "umidade_maxima_pct": 73.0,
+      "umidade_minima_pct": 67.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "16:00",
+      "temperatura_instantanea_c": 25.3,
+      "temperatura_maxima_c": 25.4,
+      "temperatura_minima_c": 24.1,
+      "umidade_instantanea_pct": 63.0,
+      "umidade_maxima_pct": 72.0,
+      "umidade_minima_pct": 63.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "17:00",
+      "temperatura_instantanea_c": 25.0,
+      "temperatura_maxima_c": 25.5,
+      "temperatura_minima_c": 24.7,
+      "umidade_instantanea_pct": 67.0,
+      "umidade_maxima_pct": 67.0,
+      "umidade_minima_pct": 63.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "18:00",
+      "temperatura_instantanea_c": 24.9,
+      "temperatura_maxima_c": 25.1,
+      "temperatura_minima_c": 24.6,
+      "umidade_instantanea_pct": 67.0,
+      "umidade_maxima_pct": 68.0,
+      "umidade_minima_pct": 65.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "19:00",
+      "temperatura_instantanea_c": 24.6,
+      "temperatura_maxima_c": 25.1,
+      "temperatura_minima_c": 24.5,
+      "umidade_instantanea_pct": 68.0,
+      "umidade_maxima_pct": 69.0,
+      "umidade_minima_pct": 65.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "20:00",
+      "temperatura_instantanea_c": 23.8,
+      "temperatura_maxima_c": 24.5,
+      "temperatura_minima_c": 23.8,
+      "umidade_instantanea_pct": 71.0,
+      "umidade_maxima_pct": 72.0,
+      "umidade_minima_pct": 67.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "21:00",
+      "temperatura_instantanea_c": 21.6,
+      "temperatura_maxima_c": 23.9,
+      "temperatura_minima_c": 21.5,
+      "umidade_instantanea_pct": 88.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 70.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "22:00",
+      "temperatura_instantanea_c": 22.4,
+      "temperatura_maxima_c": 22.5,
+      "temperatura_minima_c": 21.6,
+      "umidade_instantanea_pct": 78.0,
+      "umidade_maxima_pct": 88.0,
+      "umidade_minima_pct": 78.0
+    },
+    {
+      "data": "2026-11-27",
+      "hora_utc": "23:00",
+      "temperatura_instantanea_c": 22.4,
+      "temperatura_maxima_c": 22.6,
+      "temperatura_minima_c": 22.3,
+      "umidade_instantanea_pct": 72.0,
+      "umidade_maxima_pct": 78.0,
+      "umidade_minima_pct": 72.0
+    }
+  ]
+}

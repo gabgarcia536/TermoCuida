@@ -1,0 +1,7 @@
+{
+  "validado": false,
+  "limite_temperatura_c": null,
+  "dias_consecutivos": 3,
+  "referencia_inmet": "https://portal.inmet.gov.br/",
+  "observacao": "O INMET adota critério de onda de calor com máxima diária >= 5 °C acima da média climatológica por dias consecutivos. Enquanto não houver limite validado para a regra acadêmica, o alerta permanece indisponível."
+}
