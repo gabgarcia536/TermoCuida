@@ -70,6 +70,30 @@
       "url": "https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx",
       "data_coleta": "2026-11-29",
       "escopo": "Normais mensais de 186 estações convencionais georreferenciadas. Valores ausentes preservados."
+    },
+    {
+      "id": "brasil_ibge",
+      "arquivo": "brasil_ibge.json",
+      "fonte": "IBGE — Localidades, Malhas e Censo 2022",
+      "url": "https://servicodados.ibge.gov.br/api",
+      "data_coleta": "2026-11-29",
+      "escopo": "27 UFs, 5.571 municípios, 5.570 com dados censitários municipais"
+    },
+    {
+      "id": "boa_vista_rr",
+      "arquivo": "amostra_boa_vista.json",
+      "fonte": "INMET — acervo histórico de Roraima",
+      "url": "https://portal.inmet.gov.br/uploads/dadoshistoricos/2024.zip",
+      "data_coleta": "2026-11-29",
+      "escopo": "Boa Vista, A135, 365 dias com observação em 2024"
+    },
+    {
+      "id": "semana_capitais",
+      "arquivo": "semana_capitais_inmet.json",
+      "fonte": "INMET — CSV horário via Agência Sertão",
+      "url": "https://agenciasertao.com/tempo/",
+      "data_coleta": "2026-11-29",
+      "escopo": "Estações de 26 UFs com observações de 22 a 29 de novembro de 2026"
     }
   ]
 }

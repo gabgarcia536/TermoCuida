@@ -25,18 +25,17 @@ export function haversineDistanceKm(lat1, lon1, lat2, lon2) {
 /**
  * Lista as N estações meteorológicas operantes mais próximas de um ponto (lat, lon).
  */
-export function findNearestOperatingStations(latitude, longitude, stations, limit = 3) {
+export function rankStations(latitude, longitude, stations, limit = 3) {
   if (typeof latitude !== 'number' || typeof longitude !== 'number' || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
     return [];
   }
 
   const ranked = [];
   for (const station of stations || []) {
-    const isOperating = String(station?.situacao || '').trim().toLowerCase() === 'operante';
     if (station?.latitude == null || station?.longitude == null || station.latitude === '' || station.longitude === '') continue;
     const stLat = Number(station.latitude);
     const stLon = Number(station.longitude);
-    if (!isOperating || !Number.isFinite(stLat) || !Number.isFinite(stLon)) {
+    if (!Number.isFinite(stLat) || !Number.isFinite(stLon)) {
       continue;
     }
 
@@ -51,6 +50,10 @@ export function findNearestOperatingStations(latitude, longitude, stations, limi
 
   ranked.sort((a, b) => a.distancia_km - b.distancia_km);
   return ranked.slice(0, limit);
+}
+
+export function findNearestOperatingStations(latitude, longitude, stations, limit = 3) {
+  return rankStations(latitude, longitude, stations.filter(s => String(s.situacao).toLowerCase() === 'operante'), limit);
 }
 
 /**

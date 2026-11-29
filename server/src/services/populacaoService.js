@@ -1,7 +1,7 @@
 import { getSupabaseClient } from '../db/supabaseClient.js';
 import { MemoryTtlCache, ONE_HOUR_MS } from '../utils/cache.js';
 import { fetchJsonWithStatus } from '../utils/httpClient.js';
-import { formatOfflineNotice, loadOfflinePopulacaoSample } from './fallbackService.js';
+import { formatOfflineNotice, loadOfflinePopulacaoSample, loadBrasilIbge } from './fallbackService.js';
 
 export const TOTAL_AGE_CATEGORY_ID = '100362';
 export const ELDERLY_AGE_CATEGORY_IDS = [
@@ -189,12 +189,24 @@ export async function getPopulacaoIdosa(codigoIbge, {
     };
   }
 
+  const base = await loadBrasilIbge();
+  const uf = base.estados.find(e => e.id === Number(String(codigo).slice(0, 2)));
+  const row = base.municipios[uf?.sigla]?.find(r => r[0] === codigo);
+  if (row && Number.isFinite(row[4]) && Number.isFinite(row[5])) {
+    return {
+      ok: true, disponivel: true, codigo_ibge: codigo, municipio_nome: row[1], ano_referencia: 2022,
+      populacao_total: row[4], populacao_60_mais: row[5], proporcao_idosos: calculateElderlyProportion(row[5],row[4]),
+      faixas_etarias: [], fonte: url, data_referencia: base.data_coleta,
+      modo_offline: true, aviso_offline: formatOfflineNotice(base.data_coleta),
+    };
+  }
+
   return {
     ok: true,
     disponivel: false,
     codigo_ibge: codigo,
     ano_referencia: 2022,
-    erro: 'Dados populacionais indisponíveis offline para este município. Apenas o município do Rio de Janeiro possui amostra local no Plano B.',
+    erro: 'O Censo 2022 não possui uma linha municipal disponível para este código.',
     fonte: url,
     data_referencia: '2026-11-28',
     modo_offline: true,

@@ -53,6 +53,24 @@ export async function loadOfflineEstacoes(dataDir = env.dataDir) {
   }));
 }
 
+export async function loadSemanaGuardada(code, dataDir = env.dataDir) {
+  const base = await readLocalJson('semana_capitais_inmet.json', dataDir);
+  return base.estacoes[code] || [];
+}
+
+export async function loadBrasilIbge() {
+  return readLocalJson('brasil_ibge.json');
+}
+
+export async function loadMunicipiosBrasil(uf) {
+  const base = await loadBrasilIbge();
+  return (base.municipios[uf] || []).map(([codigo_ibge, nome, latitude, longitude]) => ({
+    codigo_ibge, nome, latitude, longitude, uf,
+    fonte: 'IBGE Localidades e Malhas (amostra nacional)',
+    data_coleta: base.data_coleta,
+  }));
+}
+
 export async function loadOfflineMunicipiosRj(dataDir = env.dataDir) {
   const [municipiosRaw, malhasRaw] = await Promise.all([
     readLocalJson('municipios_ibge.json', dataDir),
@@ -89,6 +107,10 @@ export async function loadOfflineTemperaturasSample(dataDir = env.dataDir) {
 
 /** Acervo nacional opcional, gerado a partir dos CSVs oficiais do INMET. */
 export async function loadOfflineTemperaturasNacionais(codigoEstacao, dataDir = env.dataDir) {
+  if (codigoEstacao === 'A135') {
+    const rr = await readLocalJson('amostra_boa_vista.json', dataDir);
+    return rr.registros.map(row => ({...row,codigo_estacao:rr.codigo_estacao,fonte:rr.fonte,data_coleta:rr.data_coleta,is_teste:false}));
+  }
   let archive;
   try { archive = await readLocalJson('temperaturas_nacionais_inmet.json', dataDir); }
   catch (error) { if (error.code === 'ENOENT') return []; throw error; }
@@ -101,4 +123,9 @@ export async function loadOfflineTemperaturasNacionais(codigoEstacao, dataDir = 
   return records.filter(row => /^\d{4}-\d{2}-\d{2}$/.test(row.data_referencia) && typeof row.temperatura_maxima === 'number' && Number.isFinite(row.temperatura_maxima)).map(row => ({
     ...row, codigo_estacao: code, fonte: archive.fonte, data_coleta: archive.data_coleta, is_teste: false,
   }));
+}
+
+export async function codigosComHistorico() {
+  const archive = await readLocalJson('temperaturas_nacionais_inmet.json');
+  return new Set([...Object.keys(archive.estacoes), 'A135', 'A621']);
 }

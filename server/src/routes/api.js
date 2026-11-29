@@ -7,6 +7,17 @@ import { getEstados, getMunicipioComEstacao, getMunicipiosByUf } from '../servic
 import { getPopulacaoIdosa } from '../services/populacaoService.js';
 import { getHistoricoAnualEstacao, getTemperaturasEstacao } from '../services/temperaturaService.js';
 
+async function obterSerieMunicipal(local, forceOffline, override) {
+  let estacao = local.estacoes_proximas?.find(e => e.codigo_estacao === override) || local.estacao;
+  if (!estacao) return { estacao, temperaturas: {ok:true, disponivel:false, serie_7_dias:[], erro:'Sem estação associada.'} };
+  let temperaturas = await getTemperaturasEstacao(estacao.codigo_estacao, {forceOffline});
+  if (!override && !temperaturas.disponivel && local.estacao_arquivo && local.estacao_arquivo.codigo_estacao !== estacao.codigo_estacao) {
+    estacao = local.estacao_arquivo;
+    temperaturas = await getTemperaturasEstacao(estacao.codigo_estacao, {forceOffline:true});
+  }
+  return { estacao, temperaturas };
+}
+
 export function createApiRouter() {
   const router = Router();
 
@@ -24,8 +35,8 @@ export function createApiRouter() {
     });
   });
 
-  router.get('/estados', async (_req, res) => {
-    const data = await getEstados();
+  router.get('/estados', async (req, res) => {
+    const data = await getEstados({forceOffline:req.query.offline === '1'});
     res.json(data);
   });
 
@@ -61,11 +72,11 @@ export function createApiRouter() {
         erro: 'Nenhuma estação operante com coordenadas válidas foi encontrada para este município.',
       });
     }
-    const tempRes = await getTemperaturasEstacao(estacaoRes.estacao.codigo_estacao, { forceOffline });
+    const { temperaturas: tempRes, estacao } = await obterSerieMunicipal(estacaoRes,forceOffline);
     return res.json({
       ...tempRes,
       municipio: estacaoRes.municipio,
-      estacao: estacaoRes.estacao,
+      estacao,
     });
   });
 
@@ -87,11 +98,12 @@ export function createApiRouter() {
     if (!estacaoRes.estacao) {
       return res.json({ ok: true, disponivel: false, anos: [], erro: 'Estação não identificada.' });
     }
-    const histRes = await getHistoricoAnualEstacao(estacaoRes.estacao.codigo_estacao);
+    const { estacao } = await obterSerieMunicipal(estacaoRes,forceOffline);
+    const histRes = await getHistoricoAnualEstacao(estacao.codigo_estacao);
     return res.json({
       ...histRes,
       municipio: estacaoRes.municipio,
-      estacao: estacaoRes.estacao,
+      estacao,
     });
   });
 
@@ -103,20 +115,12 @@ export function createApiRouter() {
       return res.status(estacaoRes.status || 400).json(estacaoRes);
     }
 
-    const estacaoSelecionada =
-      (estacaoOverride &&
-        estacaoRes.estacoes_proximas?.find((e) => e.codigo_estacao === estacaoOverride)) ||
-      estacaoRes.estacao;
-
-    const [temperaturas, populacao, historicoAnual] = await Promise.all([
-      estacaoSelecionada
-        ? getTemperaturasEstacao(estacaoSelecionada.codigo_estacao, { forceOffline })
-        : Promise.resolve({ ok: true, disponivel: false, serie_7_dias: [], erro: 'Sem estação associada.' }),
-      getPopulacaoIdosa(req.params.codigoIbge, { forceOffline }),
-      estacaoSelecionada
-        ? getHistoricoAnualEstacao(estacaoSelecionada.codigo_estacao)
-        : Promise.resolve({ ok: true, disponivel: false, anos: [] }),
+    const [{estacao:estacaoSelecionada, temperaturas}, populacao] = await Promise.all([
+      obterSerieMunicipal(estacaoRes,forceOffline,estacaoOverride),
+      getPopulacaoIdosa(req.params.codigoIbge, {forceOffline}),
     ]);
+    const historicoAnual = estacaoSelecionada ? await getHistoricoAnualEstacao(estacaoSelecionada.codigo_estacao)
+      : {ok:true, disponivel:false, anos:[]};
 
     return res.json({
       ok: true,
@@ -154,6 +158,11 @@ export function createApiRouter() {
           nome: 'INMET — Tabela de Dados das Estações (amostra exportada)',
           url: 'https://tempo.inmet.gov.br/TabelaEstacoes/',
           acesso: 'C — exportação manual de dados públicos',
+        },
+        {
+          nome: 'INMET — observações horárias republicadas pela Agência Sertão',
+          url: 'https://agenciasertao.com/tempo/',
+          acesso: 'C — CSV público por estação, consultado quando a rota direta falha',
         },
         {
           nome: 'INMET — Acervo histórico anual das estações automáticas',

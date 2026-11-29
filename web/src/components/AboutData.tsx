@@ -104,7 +104,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
               1. Metodologia de Georreferenciamento (Haversine)
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              O município selecionado tem seu ponto geográfico central obtido da <strong>API de Malhas Territoriais do IBGE (v3)</strong>. Em seguida, o algoritmo calcula a distância geodésica pela fórmula de Haversine em relação a todas as 665 estações meteorológicas, filtrando com precisão apenas as estações que estão com status <code>Operante</code> no INMET (descartando as que estão em <code>Pane</code>).
+              O sistema usa o centroide municipal do IBGE ou, em Boa Esperança do Norte, o ponto publicado pela prefeitura. A distância de Haversine ordena as estações dentro da UF selecionada. O painel prioriza a estação operante mais próxima. Se ela não fornecer dados, o painel identifica a estação da UF com histórico que foi usada e mostra a distância e as datas.
             </p>
             <div className="p-2.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-400">
               d = 2 · R · atan2(√a, √(1-a)), com R = 6.371 km
@@ -139,7 +139,8 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
               Caso uma API governamental apresente indisponibilidade temporária, bloqueio ou retorno vazio (como o endpoint <code>/estacao/...</code> do INMET que retorna HTTP 204 sem token), o backend aciona automaticamente a camada de contingência:
             </p>
             <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1 pl-4 list-disc">
-              <li>Consulta primeiro os dados históricos gravados no banco PostgreSQL (Supabase).</li>
+              <li>Tenta ler o CSV horário das observações do INMET republicado pela Agência Sertão e verifica o código da estação e as datas.</li>
+              <li>Na falta de leituras recentes, consulta os dados históricos gravados no banco PostgreSQL (Supabase).</li>
               <li>Para a série de temperaturas, combina os registros do banco com as amostras reais na pasta <code>data/</code>.</li>
               <li>Exibe o banner explícito <code>"Dados de [data] (modo offline)."</code>.</li>
               <li><strong>Jamais substitui</strong> municípios sem dados locais por dados de outro município.</li>
@@ -156,7 +157,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
                 <strong>Acesso ao INMET:</strong> O catálogo de estações respondeu sem chave. A rota pública de medições retornou HTTP 204 nos testes; a rota autenticada não foi validada com uma chave ativa em <code>INMET_API_TOKEN</code> (sem token, a rota pública retorna HTTP 204).
               </li>
               <li>
-                <strong>Cobertura Local:</strong> A amostra de novembro cobre A621 (Vila Militar - RJ), entre 21/11/2026 e 27/11/2026. {sobre?.amostras?.arquivos.some(a => a.id === 'temperaturas_nacionais_inmet') ? 'O acervo histórico nacional acrescenta medições de janeiro a outubro de 2026, com cobertura variável por estação. Não representa condições atuais.' : 'O acervo nacional ainda não está publicado.'}
+                <strong>Cobertura nacional:</strong> Os 26 estados e o Distrito Federal têm séries guardadas. O acervo principal cobre parte de 2026. Em Roraima, o arquivo da A135 (Boa Vista) contém observações de 2024. Consulte as datas exibidas para cada estação.
               </li>
               <li>
                 <strong>Natureza Demográfica:</strong> Os dados do Censo 2022 representam população residente potencialmente exposta, e não prontuário médico ou internações hospitalares ativas.

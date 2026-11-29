@@ -3,7 +3,9 @@ import { getSupabaseClient } from '../db/supabaseClient.js';
 import { MemoryTtlCache, ONE_HOUR_MS } from '../utils/cache.js';
 import { fetchJsonWithStatus } from '../utils/httpClient.js';
 import { evaluateHeatAlert, configParaEstacao, analisarSequencias } from './alertaService.js';
-import { formatOfflineNotice, loadOfflineTemperaturasSample, loadOfflineTemperaturasNacionais } from './fallbackService.js';
+import { formatOfflineNotice, loadSemanaGuardada, loadOfflineTemperaturasSample, loadOfflineTemperaturasNacionais } from './fallbackService.js';
+
+import { buscarCsvRecente, urlCsvRecente } from './observacoesRecentes.js';
 
 const temperaturasCache = new MemoryTtlCache(ONE_HOUR_MS);
 
@@ -142,6 +144,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
   supabase = getSupabaseClient(),
   cache = temperaturasCache,
   inmetToken = env.inmetApiToken,
+  buscarRecentes = buscarCsvRecente,
   referenceDate = new Date().toISOString().slice(0, 10),
   forceOffline = false,
   alertaConfigPath = env.alertaConfigPath,
@@ -175,10 +178,20 @@ export async function getTemperaturasEstacao(codigoEstacao, {
     const apiRes = await fetchFn(targetUrl);
     statusInmet = apiRes.status;
 
-    if (apiRes.ok && Array.isArray(apiRes.data) && apiRes.data.length > 0) {
-      const aggregated = aggregateHourlyInmetRecords(apiRes.data, code, publicUrl, referenceDate)
-        .filter(row => row.data_referencia >= inicio && row.data_referencia <= fim);
-      if (aggregated.some(row => row.temperatura_maxima !== null)) {
+    let fonte = publicUrl;
+    let horarios = apiRes.ok && Array.isArray(apiRes.data) ? apiRes.data : [];
+    const resumir = () => aggregateHourlyInmetRecords(horarios, code, fonte, referenceDate)
+      .filter(row => row.data_referencia >= inicio && row.data_referencia <= fim && row.temperatura_maxima !== null);
+    let aggregated = resumir();
+    if (!aggregated.length) {
+      fonte = urlCsvRecente(code);
+      horarios = await buscarRecentes(code);
+      aggregated = resumir();
+    }
+    if (aggregated.length) {
+        const instancia = horarios.filter(r => (!r.CD_ESTACAO || r.CD_ESTACAO === code) && r.DT_MEDICAO >= inicio &&
+          r.DT_MEDICAO <= fim && /^(?:[01]\d|2[0-3])00$/.test(r.HR_MEDICAO) && toFiniteNumber(r.TEM_INS) !== null)
+          .sort((a,b) => (a.DT_MEDICAO+a.HR_MEDICAO).localeCompare(b.DT_MEDICAO+b.HR_MEDICAO)).at(-1);
         if (supabase) {
           await supabase.from('temperaturas').upsert(aggregated, { onConflict: 'codigo_estacao,data_referencia' });
         }
@@ -192,7 +205,11 @@ export async function getTemperaturasEstacao(codigoEstacao, {
           periodo_exibido: { inicio, fim },
           serie_7_dias: serie,
           alerta: evaluateHeatAlert(serie, alertaConfig, code),
-          fonte: publicUrl,
+          fonte,
+          ultima_observacao: instancia ? {
+            instante_utc: instancia.DT_MEDICAO + 'T' + String(instancia.HR_MEDICAO).slice(0,2) + ':00:00Z',
+            temperatura_c: toFiniteNumber(instancia.TEM_INS), umidade_pct: toFiniteNumber(instancia.UMD_INS),
+          } : null,
           data_referencia: aggregated.filter(row => row.temperatura_maxima !== null).at(-1).data_referencia,
           modo_offline: false,
           aviso_offline: null,
@@ -200,14 +217,13 @@ export async function getTemperaturasEstacao(codigoEstacao, {
         };
         cache.set(cacheKey, payload);
         return payload;
-      }
     }
   }
 
   // Une as fontes da mesma estação e conserva a observação mais completa por data.
   const locais = await nationalSampleLoader(code);
   const sample = await loadOfflineTemperaturasSample();
-  const candidatos = [...locais];
+  const candidatos = [...locais, ...await loadSemanaGuardada(code)];
   if (sample?.estacao?.codigo === code) {
     candidatos.push(...aggregateHourlyInmetRecords(sample.registros, code, sample.url_fonte, sample.data_coleta));
   }
@@ -354,7 +370,7 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
     }
   }
 
-  const archiveRows = (await nationalSampleLoader(code)).filter(row => row.codigo_estacao === code && Number.isFinite(row.temperatura_maxima));
+  const archiveRows = [...await nationalSampleLoader(code), ...await loadSemanaGuardada(code)].filter(row => row.codigo_estacao === code && Number.isFinite(row.temperatura_maxima));
   if (archiveRows.length > 0) {
     const merged = new Map(rows.map(row => [row.data_referencia, row]));
     for (const row of archiveRows) if (!merged.has(row.data_referencia) || merged.get(row.data_referencia).temperatura_maxima == null) merged.set(row.data_referencia, row);

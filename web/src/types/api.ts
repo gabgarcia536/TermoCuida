@@ -54,6 +54,7 @@ export interface TemperaturasResponse {
   ok: boolean;
   disponivel: boolean;
   codigo_estacao?: string;
+  ultima_observacao?: {instante_utc:string; temperatura_c:number; umidade_pct:number | null} | null;
   janela_solicitada?: { inicio: string; fim: string };
   periodo_exibido?: { inicio: string; fim: string } | null;
   serie_7_dias: RegistroTemperaturaDiaria[];

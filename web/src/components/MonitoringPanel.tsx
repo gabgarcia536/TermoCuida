@@ -79,6 +79,17 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
 
   return (
     <div className="space-y-6">
+      {temperaturas.ultima_observacao && (
+        <div className="dash-card" role="status">
+          <h3 className="text-lg font-bold">Última observação da estação {estacao?.codigo_estacao}</h3>
+          <p>{temperaturas.ultima_observacao.temperatura_c.toLocaleString('pt-BR')} °C
+            {temperaturas.ultima_observacao.umidade_pct != null && ' · Umidade de ' + temperaturas.ultima_observacao.umidade_pct + '%'}
+            {' · ' + new Date(temperaturas.ultima_observacao.instante_utc).toLocaleString('pt-BR', {timeZone:'UTC'}) + ' UTC'}</p>
+        </div>
+      )}
+      {estacao && estacao.situacao !== 'Operante' && (
+        <p className="alert-callout offline">Estação {estacao.codigo_estacao} · situação no catálogo: {estacao.situacao}. A série abaixo mostra as medições disponíveis com suas datas.</p>
+      )}
       {/* Alerta de Modo Offline / Plano B */}
       {temperaturas.aviso_offline && (
         <div className="alert-callout offline" role="status">
@@ -124,10 +135,10 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
             {estacao && (
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
                 <Radio className="w-3.5 h-3.5 text-teal-600 dark:text-emerald-400" />
-                {estacaoAlternativa ? 'Estação alternativa selecionada:' : 'Estação vinculada:'} <strong>{estacao.codigo_estacao} ({estacao.nome})</strong> a {estacao.distancia_km.toFixed(1)} km
+                {estacaoAlternativa ? 'Estação alternativa exibida:' : 'Estação vinculada:'} <strong>{estacao.codigo_estacao} ({estacao.nome} — {estacao.uf})</strong> a {estacao.distancia_km.toLocaleString('pt-BR', {maximumFractionDigits:1})} km
               </p>
             )}
-            {estacaoAlternativa && <p className="text-xs mt-2 text-slate-600 dark:text-slate-300">A estação mais próxima é {estacaoAutomatica.codigo_estacao}. As temperaturas exibidas pertencem exclusivamente à estação alternativa selecionada. <button type="button" className="underline font-semibold" onClick={() => onSelectEstacaoProxima(estacaoAutomatica.codigo_estacao)}>Voltar à mais próxima</button>.</p>}
+            {estacaoAlternativa && <p className="text-xs mt-2 text-slate-600 dark:text-slate-300">A estação mais próxima é {estacaoAutomatica.codigo_estacao}. As temperaturas exibidas pertencem exclusivamente à estação alternativa identificada acima. <button type="button" className="underline font-semibold" onClick={() => onSelectEstacaoProxima(estacaoAutomatica.codigo_estacao)}>Voltar à mais próxima</button>.</p>}
           </div>
 
           <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-50 dark:bg-slate-900/60 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 self-start md:self-auto">

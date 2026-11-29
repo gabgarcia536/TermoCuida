@@ -125,6 +125,7 @@ test('6. Falha das APIs aciona Plano B com aviso offline e sem substituir munic�
 
   // Município sem amostra local de temperatura (A606) não deve receber dados de A621.
   const tempSemDados = await getTemperaturasEstacao('A606', {
+    buscarRecentes: async () => [],
     fetchFn: failingFetch,
     supabase: null,
     cache: new MemoryTtlCache(),
@@ -136,6 +137,7 @@ test('6. Falha das APIs aciona Plano B com aviso offline e sem substituir munic�
 
   // Estação A621 possui amostra real em data/temperaturas_inmet.json.
   const tempA621 = await getTemperaturasEstacao('A621', {
+      buscarRecentes: async () => [],
     fetchFn: failingFetch,
     supabase: null,
     cache: new MemoryTtlCache(),
@@ -154,7 +156,7 @@ test('6. Falha das APIs aciona Plano B com aviso offline e sem substituir munic�
   assert.equal(popRj.disponivel, true);
   assert.equal(popRj.populacao_60_mais, 1253171);
 
-  const popOutro = await getPopulacaoIdosa(3300704, {
+  const popOutro = await getPopulacaoIdosa(9999999, {
     fetchFn: failingFetch,
     supabase: null,
     cache: new MemoryTtlCache(),
@@ -176,6 +178,7 @@ test('7. Alteração do limite no arquivo config/alerta.json reflete imediatamen
     );
 
     const antes = await getTemperaturasEstacao('A621', {
+      buscarRecentes: async () => [],
       fetchFn: failingFetch,
       supabase: null,
       cache,
@@ -193,6 +196,7 @@ test('7. Alteração do limite no arquivo config/alerta.json reflete imediatamen
     );
 
     const depois = await getTemperaturasEstacao('A621', {
+      buscarRecentes: async () => [],
       fetchFn: failingFetch,
       supabase: null,
       cache,
@@ -240,7 +244,7 @@ test('9. Histórico anual consulta todas as páginas do banco, sem truncar acima
 
 test('10. Plano B nacional usa somente a estação solicitada e mantém a data histórica', async () => {
   const synthetic = [{codigo_estacao:'A324',data_referencia:'2026-09-30',temperatura_maxima:36,temperatura_minima:21,umidade_media:40,registros_validos:24,fonte:'TESTE',data_coleta:'2026-11-29'}];
-  const options = {fetchFn:async()=>({ok:false,status:204}),supabase:null,cache:new MemoryTtlCache(),referenceDate:'2026-11-29',nationalSampleLoader:async()=>synthetic};
+  const options = {buscarRecentes:async()=>[],fetchFn:async()=>({ok:false,status:204}),supabase:null,cache:new MemoryTtlCache(),referenceDate:'2026-11-29',nationalSampleLoader:async()=>synthetic};
   const result = await getTemperaturasEstacao('A324',options);
   assert.equal(result.disponivel,true);
   assert.equal(result.codigo_estacao,'A324');

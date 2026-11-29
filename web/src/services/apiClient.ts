@@ -5,7 +5,7 @@ const API_BASE = '/api';
 async function fetchApi<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`);
   const data = (await response.json()) as T & { erro?: string };
-  if (!response.ok && !('ok' in (data as object))) {
+  if (!response.ok) {
     throw new Error(data.erro || `Erro HTTP ${response.status}`);
   }
   return data;

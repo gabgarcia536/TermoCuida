@@ -215,10 +215,10 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
               <div>
                 <h3 className="card-title-lg">
                   <Radio className="w-5 h-5 text-teal-600 dark:text-emerald-400 animate-pulse" />
-                  Estação Meteorológica Operante (INMET)
+                  Estação Meteorológica (INMET)
                 </h3>
                 <p className="card-subtitle">
-                  Vínculo calculado pela menor distância geodésica (fórmula de Haversine)
+                  Estações da UF ordenadas pela distância ao município
                 </p>
               </div>
             </div>
@@ -234,7 +234,7 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
                 <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="text-xs font-bold uppercase text-slate-400 tracking-wider">Centroide Municipal (IBGE)</span>
+                      <span className="text-xs font-bold uppercase text-slate-400 tracking-wider">{municipioAtual.codigo_ibge === 5101837 ? 'Ponto municipal (Prefeitura)' : 'Centroide municipal (IBGE)'}</span>
                       <h4 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
                         {municipioAtual.nome} — {municipioAtual.uf}
                         <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -281,7 +281,7 @@ export const MunicipalitySelector: React.FC<MunicipalitySelectorProps> = ({
                 {estacoesProximas.length > 1 && (
                   <div className="space-y-2 pt-2">
                     <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                      Outras Estações Operantes no Raio de Cobertura:
+                      Estações disponíveis na UF:
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {estacoesProximas.map((st) => {

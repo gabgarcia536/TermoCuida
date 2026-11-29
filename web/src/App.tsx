@@ -106,7 +106,7 @@ export const App: React.FC = () => {
         }
       })
       .catch(() => {
-        if (ativo) setEstados([{ id: 33, sigla: 'RJ', nome: 'Rio de Janeiro' }]);
+        if (ativo) setErroLista('Não foi possível consultar os estados. Recarregue a página para tentar novamente.');
       });
 
     setCarregandoSobre(true);
