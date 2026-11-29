@@ -193,8 +193,8 @@ export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
 
         <div className="pt-4 mt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
           <div>
-            <strong>Fonte da Série:</strong> {historico.fonte || 'Banco de Dados Supabase (tabela temperaturas)'} |{' '}
-            <strong>Última Referência:</strong> {historico.data_referencia || '2026-11-28'}
+            <strong>Fonte da Série:</strong> {historico.fonte || 'Sem série disponível'} |{' '}
+            <strong>Última Referência:</strong> {historico.data_referencia || 'Sem medições'}
           </div>
           <span className="flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5" /> Metodologia: dias calendários UTC consolidados
