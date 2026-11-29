@@ -1,4 +1,4 @@
-"""Importa uma janela histórica de cada estação do ZIP anual oficial do INMET."""
+"""Importa o histórico diário de cada estação do ZIP anual oficial do INMET."""
 import argparse, csv, datetime as dt, io, json, re, unicodedata, zipfile
 from pathlib import Path
 
@@ -43,11 +43,8 @@ def parse_station(z, name):
             except ValueError: rh=None
             dates.setdefault(date,{})[hour]=(hi,lo,rh)
         if not dates: return None
-        # A janela termina na última data com máxima válida da própria estação.
-        last=max(dates); first=last-dt.timedelta(days=6)
         out=[]
-        for k in range(7):
-            date=first+dt.timedelta(days=k); hours=dates.get(date,{})
+        for date, hours in sorted(dates.items()):
             if not hours: continue
             h=list(hours.values()); lows=[v[1] for v in h if v[1] is not None]; humid=[v[2] for v in h if v[2] is not None]
             out.append(dict(data_referencia=date.isoformat(),fuso_horario='UTC',temperatura_maxima=max(v[0] for v in h),temperatura_minima=min(lows) if lows else None,umidade_media=round(sum(humid)/len(humid),4) if humid else None,registros_validos=len(h)))
@@ -62,13 +59,32 @@ def main():
             result=parse_station(z,name)
             if result:
                 code,rows=result
-                if not all(r['data_referencia'].startswith(str(args.ano)) for r in rows):
-                    # A janela de janeiro pode cruzar ano; o ZIP não fornece o ano anterior.
-                    rows=[r for r in rows if r['data_referencia'].startswith(str(args.ano))]
-                if rows: stations[code]=rows
+                rows=[r for r in rows if r['data_referencia'].startswith(str(args.ano))]
+                if rows:
+                    stations.setdefault(code, []).extend(rows)
     # Não publicar um arquivo vazio ou uma amostra local fingindo cobertura nacional.
     if len(stations)<100: raise SystemExit(f'Cobertura insuficiente: {len(stations)} estações')
-    payload=dict(fonte=f'https://portal.inmet.gov.br/uploads/dadoshistoricos/{args.ano}.zip',data_coleta=dt.datetime.now(dt.timezone.utc).date().isoformat(),ano=args.ano,descricao='Última janela histórica disponível de cada estação, não corresponde necessariamente aos últimos sete dias atuais. Extremos horários observados; lacunas não preenchidas.',estacoes=stations)
+    compact={}
+    for code, rows in stations.items():
+        by_date={}
+        for r in rows:
+            date=r['data_referencia']
+            item=[date,r['temperatura_maxima'],r['temperatura_minima'],r['umidade_media'],r['registros_validos']]
+            if date not in by_date or item[4] > by_date[date][4]:
+                by_date[date]=item
+        compact[code]=[by_date[d] for d in sorted(by_date)]
+    dates=[row[0] for rows in compact.values() for row in rows]
+    payload=dict(formato='termocuida-diario-v1',fonte=f'https://portal.inmet.gov.br/uploads/dadoshistoricos/{args.ano}.zip',
+                 data_coleta=dt.datetime.now(dt.timezone.utc).date().isoformat(), ano=args.ano,
+                 periodo_acervo=dict(inicio=min(dates),fim=max(dates)),estacoes=compact)
+    destination=Path(args.output)
+    if destination.exists():
+        previous=json.loads(destination.read_text(encoding='utf-8'))
+        for code, old in previous.get('estacoes',{}).items():
+            new_dates={r[0] for r in compact.get(code,[])}
+            old_dates={r[0] if isinstance(r,list) else r['data_referencia'] for r in old}
+            if not old_dates.issubset(new_dates):
+                raise SystemExit(f'Arquivo de entrada incompleto: perderia datas da estação {code}.')
     Path(args.output).write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
-    print('Estações:',len(stations),'dias:',sum(map(len,stations.values())),'última data:',max(r['data_referencia'] for rows in stations.values() for r in rows))
+    print('Estações:',len(compact),'dias:',len(dates),'última data:',max(dates))
 if __name__=='__main__': main()

@@ -99,7 +99,7 @@ export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
                 <div className="text-sm">
                   <strong className="font-bold">Cobertura Temporal Parcial (Aviso Obrigatório):</strong>
                   <p className="mt-0.5 leading-relaxed">
-                    O histórico contém somente os dias com medições disponíveis. Os anos incompletos não são extrapolados e os dias ausentes não são considerados dias sem calor extremo.
+                    O total conta os dias de sequências confirmadas acima do limite mensal. A contagem é mínima quando há lacunas. Os anos incompletos não são extrapolados e os dias ausentes não são considerados dias sem calor extremo.
                   </p>
                 </div>
               </div>
@@ -109,7 +109,7 @@ export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
               <div className="alert-callout indisponivel" role="note">
                 <AlertCircle className="w-5 h-5 flex-shrink-0 text-slate-500" />
                 <div className="text-sm">
-                  <strong className="font-bold">Contagem de Dias de Calor Extremo Bloqueada:</strong> A referência regional de novembro não permite calcular uma contagem anual completa. Consulte a metodologia em <code>config/alerta.json</code>.
+                  <strong className="font-bold">Contagem de Dias de Calor Extremo Bloqueada:</strong> Faltam dias com máxima e referência mensal suficientes para avaliar esta série. Consulte a metodologia em <code>config/alerta.json</code>.
                 </div>
               </div>
             )}
@@ -163,11 +163,11 @@ export const AnnualHistory: React.FC<AnnualHistoryProps> = ({
                           {item.dias_calor_extremo !== null ? (
                             <span className="inline-flex items-center gap-1 font-bold text-red-600 dark:text-red-400">
                               <Flame className="w-4 h-4" />
-                              {item.dias_calor_extremo} dias (&gt; {item.limite_utilizado_c}°C)
+                              {item.dias_calor_extremo} em episódios observados · {item.dias_avaliados} dias avaliáveis
                             </span>
                           ) : (
                             <span className="text-xs text-slate-400 italic">
-                              Indisponível (sem referência anual)
+                              Sem dias avaliáveis
                             </span>
                           )}
                         </td>

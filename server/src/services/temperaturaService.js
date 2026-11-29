@@ -2,7 +2,7 @@ import { env } from '../config/env.js';
 import { getSupabaseClient } from '../db/supabaseClient.js';
 import { MemoryTtlCache, ONE_HOUR_MS } from '../utils/cache.js';
 import { fetchJsonWithStatus } from '../utils/httpClient.js';
-import { evaluateHeatAlert, loadAlertaConfig } from './alertaService.js';
+import { evaluateHeatAlert, configParaEstacao, analisarSequencias } from './alertaService.js';
 import { formatOfflineNotice, loadOfflineTemperaturasSample, loadOfflineTemperaturasNacionais } from './fallbackService.js';
 
 const temperaturasCache = new MemoryTtlCache(ONE_HOUR_MS);
@@ -24,8 +24,9 @@ export function buildDateRangeEndingAt(endDateStr, days = 7) {
 
 function toFiniteNumber(value) {
   if (value === null || value === undefined || value === '') return null;
+  if (typeof value === 'string' && !value.trim()) return null;
   const num = Number(value);
-  return Number.isFinite(num) ? num : null;
+  return Number.isFinite(num) && num !== -9999 ? num : null;
 }
 
 /**
@@ -35,11 +36,12 @@ export function aggregateHourlyInmetRecords(records, codigoEstacao, fonte, dataC
   const byDate = new Map();
 
   for (const row of records || []) {
+    if (row.CD_ESTACAO && row.CD_ESTACAO !== codigoEstacao) continue;
     const date = row.data || row.DT_MEDICAO;
     if (!date) continue;
 
-    const tmax = toFiniteNumber(row.temperatura_maxima_c ?? row.TEM_MAX ?? row.TEM_INS);
-    const tmin = toFiniteNumber(row.temperatura_minima_c ?? row.TEM_MIN ?? row.TEM_INS);
+    const tmax = toFiniteNumber(row.temperatura_maxima_c ?? row.TEM_MAX);
+    const tmin = toFiniteNumber(row.temperatura_minima_c ?? row.TEM_MIN);
     const umid = toFiniteNumber(row.umidade_instantanea_pct ?? row.UMD_INS);
 
     if (tmax === null && tmin === null && umid === null) {
@@ -55,7 +57,7 @@ export function aggregateHourlyInmetRecords(records, codigoEstacao, fonte, dataC
         tmin: null,
         umidSum: 0,
         umidCount: 0,
-        registros_validos: 0,
+        horasMaxima: new Set(),
         fonte,
         data_coleta: dataColeta,
       });
@@ -63,6 +65,8 @@ export function aggregateHourlyInmetRecords(records, codigoEstacao, fonte, dataC
 
     const bucket = byDate.get(date);
     if (tmax !== null) {
+      const hora = row.hora_utc ?? row.HR_MEDICAO;
+      if (hora != null) bucket.horasMaxima.add(String(hora).slice(0, 2));
       bucket.tmax = bucket.tmax === null ? tmax : Math.max(bucket.tmax, tmax);
     }
     if (tmin !== null) {
@@ -72,7 +76,7 @@ export function aggregateHourlyInmetRecords(records, codigoEstacao, fonte, dataC
       bucket.umidSum += umid;
       bucket.umidCount += 1;
     }
-    bucket.registros_validos += 1;
+
   }
 
   return Array.from(byDate.values())
@@ -84,7 +88,7 @@ export function aggregateHourlyInmetRecords(records, codigoEstacao, fonte, dataC
       temperatura_maxima: b.tmax,
       temperatura_minima: b.tmin,
       umidade_media: b.umidCount > 0 ? Number((b.umidSum / b.umidCount).toFixed(4)) : null,
-      registros_validos: b.registros_validos,
+      registros_validos: b.horasMaxima.size,
       fonte: b.fonte,
       data_coleta: b.data_coleta,
     }));
@@ -152,7 +156,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
   const inicio = dates[0];
   const fim = dates[dates.length - 1];
   const cacheKey = `temp:${code}:${inicio}:${fim}:${forceOffline ? 'offline' : 'live'}`;
-  const alertaConfig = await loadAlertaConfig(alertaConfigPath);
+  const alertaConfig = await configParaEstacao(code, alertaConfigPath);
 
   const cached = cache.get(cacheKey);
   if (cached) {
@@ -172,8 +176,9 @@ export async function getTemperaturasEstacao(codigoEstacao, {
     statusInmet = apiRes.status;
 
     if (apiRes.ok && Array.isArray(apiRes.data) && apiRes.data.length > 0) {
-      const aggregated = aggregateHourlyInmetRecords(apiRes.data, code, publicUrl, referenceDate);
-      if (aggregated.length > 0) {
+      const aggregated = aggregateHourlyInmetRecords(apiRes.data, code, publicUrl, referenceDate)
+        .filter(row => row.data_referencia >= inicio && row.data_referencia <= fim);
+      if (aggregated.some(row => row.temperatura_maxima !== null)) {
         if (supabase) {
           await supabase.from('temperaturas').upsert(aggregated, { onConflict: 'codigo_estacao,data_referencia' });
         }
@@ -188,7 +193,7 @@ export async function getTemperaturasEstacao(codigoEstacao, {
           serie_7_dias: serie,
           alerta: evaluateHeatAlert(serie, alertaConfig, code),
           fonte: publicUrl,
-          data_referencia: fim,
+          data_referencia: aggregated.filter(row => row.temperatura_maxima !== null).at(-1).data_referencia,
           modo_offline: false,
           aviso_offline: null,
           detalhe_inmet_http: statusInmet,
@@ -199,86 +204,36 @@ export async function getTemperaturasEstacao(codigoEstacao, {
     }
   }
 
-  // Plano B 1: banco Supabase (para a estação solicitada, sem substituir por outra).
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('temperaturas')
-      .select('*')
-      .eq('codigo_estacao', code)
-      .eq('is_teste', false)
-      .order('data_referencia', { ascending: false })
-      .limit(7);
-
-    if (!error && Array.isArray(data) && data.length > 0) {
-      const ordered = [...data].sort((a, b) => a.data_referencia.localeCompare(b.data_referencia));
-      const latestRef = ordered[ordered.length - 1].data_referencia;
-      const serie = buildSevenDaySeries(ordered, latestRef, 7);
-      const payload = {
-        ok: true,
-        disponivel: true,
-        codigo_estacao: code,
-        janela_solicitada: { inicio, fim },
-        periodo_exibido: { inicio: serie[0].data_referencia, fim: latestRef },
-        serie_7_dias: serie,
-        alerta: evaluateHeatAlert(serie, alertaConfig, code),
-        fonte: ordered[ordered.length - 1].fonte || 'Supabase (tabela temperaturas)',
-        data_referencia: latestRef,
-        modo_offline: true,
-        aviso_offline: formatOfflineNotice(latestRef),
-        detalhe_inmet_http: statusInmet,
-      };
-      cache.set(cacheKey, payload);
-      return payload;
-    }
-  }
-
-  // Plano B 2: amostra local (apenas estação A621).
+  // Une as fontes da mesma estação e conserva a observação mais completa por data.
+  const locais = await nationalSampleLoader(code);
   const sample = await loadOfflineTemperaturasSample();
-  if (sample?.estacao?.codigo === code && Array.isArray(sample.registros) && sample.registros.length > 0) {
-    const aggregated = aggregateHourlyInmetRecords(
-      sample.registros,
-      code,
-      sample.url_fonte || 'https://tempo.inmet.gov.br/TabelaEstacoes/',
-      sample.data_coleta
-    );
-    const latestRef = sample.periodo?.fim || aggregated[aggregated.length - 1].data_referencia;
-    const serie = buildSevenDaySeries(aggregated, latestRef, 7);
-    const payload = {
-      ok: true,
-      disponivel: true,
-      codigo_estacao: code,
-      janela_solicitada: { inicio, fim },
-      periodo_exibido: { inicio: serie[0].data_referencia, fim: latestRef },
-      serie_7_dias: serie,
-      alerta: evaluateHeatAlert(serie, alertaConfig, code),
-      fonte: sample.url_fonte || 'data/temperaturas_inmet.json',
-      data_referencia: latestRef,
-      modo_offline: true,
-      aviso_offline: formatOfflineNotice(latestRef),
-      detalhe_inmet_http: statusInmet,
-    };
-    cache.set(cacheKey, payload);
-    return payload;
+  const candidatos = [...locais];
+  if (sample?.estacao?.codigo === code) {
+    candidatos.push(...aggregateHourlyInmetRecords(sample.registros, code, sample.url_fonte, sample.data_coleta));
   }
-
-  // Plano B nacional: registros históricos da estação solicitada, nunca de outra.
-  const nationalRows = (await nationalSampleLoader(code)).filter(row => row.codigo_estacao === code && row.data_referencia <= fim && Number.isFinite(row.temperatura_maxima)).sort((a,b) => a.data_referencia.localeCompare(b.data_referencia));
-  if (nationalRows.length > 0) {
-    const latest = nationalRows[nationalRows.length - 1];
-    const serie = buildSevenDaySeries(nationalRows, latest.data_referencia, 7);
-    if (supabase) {
-      // Não sobrescrever registros mais completos já presentes no banco.
-      const { error } = await supabase.from('temperaturas').upsert(nationalRows.filter(row => row.data_referencia >= serie[0].data_referencia), { onConflict: 'codigo_estacao,data_referencia', ignoreDuplicates: true });
-      if (error) console.warn('Não foi possível persistir a amostra histórica nacional:', error.code);
-    }
+  if (supabase) {
+    const { data } = await supabase.from('temperaturas').select('*')
+      .eq('codigo_estacao', code).eq('is_teste', false).lte('data_referencia', fim)
+      .order('data_referencia', { ascending: false }).limit(7);
+    if (Array.isArray(data)) candidatos.push(...data);
+  }
+  const porData = new Map();
+  for (const row of candidatos) {
+    if (row.codigo_estacao !== code || row.data_referencia > fim || !Number.isFinite(row.temperatura_maxima)) continue;
+    const anterior = porData.get(row.data_referencia);
+    if (!anterior || row.registros_validos >= anterior.registros_validos) porData.set(row.data_referencia, row);
+  }
+  const datas = [...porData.keys()].sort();
+  if (datas.length) {
+    const ultimaData = datas.at(-1);
+    const fimExibido = ultimaData >= inicio ? fim : ultimaData;
+    const serie = buildSevenDaySeries([...porData.values()], fimExibido);
     const payload = {
-      ok: true, disponivel: true, codigo_estacao: code,
-      janela_solicitada: { inicio, fim },
-      periodo_exibido: { inicio: serie[0].data_referencia, fim: latest.data_referencia },
+      ok: true, disponivel: true, codigo_estacao: code, janela_solicitada: { inicio, fim },
+      periodo_exibido: { inicio: serie[0].data_referencia, fim: fimExibido },
       serie_7_dias: serie, alerta: evaluateHeatAlert(serie, alertaConfig, code),
-      fonte: latest.fonte, data_referencia: latest.data_referencia,
-      modo_offline: true, aviso_offline: formatOfflineNotice(latest.data_referencia),
-      detalhe_inmet_http: statusInmet,
+      fonte: porData.get(ultimaData).fonte, data_referencia: ultimaData, modo_offline: true,
+      aviso_offline: formatOfflineNotice(ultimaData), detalhe_inmet_http: statusInmet,
     };
     cache.set(cacheKey, payload);
     return payload;
@@ -308,9 +263,8 @@ export async function getTemperaturasEstacao(codigoEstacao, {
  */
 export function summarizeAnnualHistory(rows, alertaConfig) {
   const byYear = new Map();
-  const threshold = alertaConfig?.limite_temperatura_c;
-  const isValidated = !alertaConfig?.escopo && Boolean(alertaConfig?.validado) && typeof threshold === 'number' && Number.isFinite(threshold);
-
+  const sortedRows = [...rows].sort((a,b) => a.data_referencia.localeCompare(b.data_referencia));
+  const { episodios, avaliados } = analisarSequencias(sortedRows, alertaConfig, sortedRows[0]?.codigo_estacao);
   for (const row of rows || []) {
     if (!row?.data_referencia) continue;
     const year = Number(row.data_referencia.slice(0, 4));
@@ -328,9 +282,8 @@ export function summarizeAnnualHistory(rows, alertaConfig) {
       const isLeapYear = (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0;
       const totalDaysInYear = isLeapYear ? 366 : 365;
       const coberturaPct = Number(((daysWithTemp.length / totalDaysInYear) * 100).toFixed(2));
-      const diasAcimaLimite = isValidated
-        ? daysWithTemp.filter((r) => Number(r.temperatura_maxima) > threshold).length
-        : null;
+      const diasAvaliados = daysWithTemp.filter(r => avaliados.has(r.data_referencia)).length;
+      const diasEmEpisodio = daysWithTemp.filter(r => episodios.has(r.data_referencia)).length;
 
       return {
         ano,
@@ -340,8 +293,9 @@ export function summarizeAnnualHistory(rows, alertaConfig) {
         historico_incompleto: daysWithTemp.length < totalDaysInYear,
         data_inicial: sorted[0].data_referencia,
         data_final: sorted[sorted.length - 1].data_referencia,
-        dias_calor_extremo: diasAcimaLimite,
-        limite_utilizado_c: isValidated ? threshold : null,
+        dias_avaliados: diasAvaliados,
+        dias_calor_extremo: diasAvaliados ? diasEmEpisodio : null,
+        limite_utilizado_c: alertaConfig.limite_temperatura_c ?? null,
       };
     });
 }
@@ -352,7 +306,7 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
   nationalSampleLoader = loadOfflineTemperaturasNacionais,
 } = {}) {
   const code = String(codigoEstacao || '').trim().toUpperCase();
-  const alertaConfig = await loadAlertaConfig(alertaConfigPath);
+  const alertaConfig = await configParaEstacao(code, alertaConfigPath);
   let rows = [];
   let fonte = '';
   let modoOffline = false;
@@ -429,7 +383,7 @@ export async function getHistoricoAnualEstacao(codigoEstacao, {
     disponivel: true,
     codigo_estacao: code,
     anos,
-    alerta_validado: Boolean(!alertaConfig?.escopo && alertaConfig?.validado && typeof alertaConfig?.limite_temperatura_c === 'number'),
+    alerta_validado: anos.some(ano => ano.dias_avaliados > 0),
     fonte,
     data_referencia: latestRef,
     modo_offline: modoOffline,

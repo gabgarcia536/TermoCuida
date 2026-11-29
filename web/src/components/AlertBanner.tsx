@@ -51,15 +51,17 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({ alerta, className = ''
           </span>
         </div>
         <p className="mt-1 text-sm leading-relaxed opacity-95">{alerta.descricao}</p>
-        {alerta.limite_temperatura_c !== null && alerta.validado ? (
-          <p className="mt-2 text-xs font-semibold">
-            Critério: {alerta.dias_consecutivos_regra} dias consecutivos acima de {alerta.limite_temperatura_c}°C. Referência regional provisória (A621, novembro), não aviso oficial do INMET nem limiar clínico.
-          </p>
-        ) : (
-          <p className="mt-2 text-xs font-medium opacity-85">
-            Sem classificação quando faltam medições ou uma referência aplicável. A ausência de alerta não significa ausência de risco à saúde.
+        {alerta.referencia_local && (
+          <p className="mt-2 text-sm">Referência climatológica aproximada (1991–2020) · {alerta.referencia_local}.</p>
+        )}
+        {alerta.validado && (
+          <p className="mt-1 text-sm">
+            Limite por mês · {Object.entries(alerta.limites_mensais ?? {}).map(([mes, valor]) =>
+              mes.split('-').reverse().join('/') + ' — ' + (valor == null ? 'indisponível' : valor.toLocaleString('pt-BR') + ' °C')
+            ).join(' · ')}. Regra · {alerta.dias_consecutivos_regra} dias consecutivos acima do limite.
           </p>
         )}
+        <p className="mt-1 text-xs">Classificação acadêmica das observações do período. Avisos oficiais são emitidos pelo INMET.</p>
       </div>
     </div>
   );

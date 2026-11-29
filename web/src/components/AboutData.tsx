@@ -82,7 +82,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
-                        {f.nome.includes('Estações Automáticas') ? 'Catálogo de estações e situação operacional' : f.nome.includes('Normais') ? 'Referência climatológica regional provisória' : f.nome.includes('INMET')
+                        {f.nome.includes('Estações Automáticas') ? 'Catálogo de estações e situação operacional' : f.nome.includes('Normais') ? 'Normais de máxima mensal por estação convencional' : f.nome.includes('INMET')
                           ? 'Medições meteorológicas por estação e período'
                           : f.nome.includes('Malhas')
                           ? 'Centroides de latitude/longitude para georreferenciamento'
@@ -121,7 +121,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
                 Status atual no servidor: <strong>{sobre?.alerta_config?.validado ? 'Configurado para demonstração acadêmica' : 'Indisponível (Em Validação Acadêmica)'}</strong>.
               </p>
               <p>
-                Parâmetros: <strong>{sobre?.alerta_config?.dias_consecutivos ?? 3} dias consecutivos</strong> com temperatura máxima acima de <strong>{sobre?.alerta_config?.limite_temperatura_c ?? 'Nenhum valor arbitrário atribuído'}</strong>.
+                Parâmetros: <strong>{sobre?.alerta_config?.dias_consecutivos ?? 3} dias consecutivos</strong> com temperatura máxima acima de <strong>uma normal mensal acrescida de {sobre?.alerta_config?.acrescimo_normal_c ?? '—'} °C</strong>.
               </p>
               <p className="text-slate-500 italic">
                 {sobre?.alerta_config?.observacao ||
@@ -140,7 +140,7 @@ export const AboutData: React.FC<AboutDataProps> = ({ sobre, carregando }) => {
             </p>
             <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1 pl-4 list-disc">
               <li>Consulta primeiro os dados históricos gravados no banco PostgreSQL (Supabase).</li>
-              <li>Se o banco não estiver disponível ou não contiver a informação, carrega as amostras reais na pasta <code>data/</code>.</li>
+              <li>Para a série de temperaturas, combina os registros do banco com as amostras reais na pasta <code>data/</code>.</li>
               <li>Exibe o banner explícito <code>"Dados de [data] (modo offline)."</code>.</li>
               <li><strong>Jamais substitui</strong> municípios sem dados locais por dados de outro município.</li>
             </ul>

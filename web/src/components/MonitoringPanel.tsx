@@ -74,7 +74,6 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
   const estacaoAlternativa = estacaoAutomatica && estacao && estacaoAutomatica.codigo_estacao !== estacao.codigo_estacao;
   const alertaComLimiteDefinido = Boolean(
     temperaturas.alerta.validado &&
-    temperaturas.alerta.limite_temperatura_c !== null &&
     temperaturas.alerta.nivel !== 'indisponivel'
   );
 
@@ -86,6 +85,11 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
           <HelpCircle className="w-5 h-5 flex-shrink-0" />
           <div className="text-sm">
             <strong className="font-bold">Modo Offline (Plano B Ativo):</strong> {temperaturas.aviso_offline}
+            {temperaturas.periodo_exibido && temperaturas.janela_solicitada && (
+              <p>{temperaturas.periodo_exibido.fim < temperaturas.janela_solicitada.inicio
+                ? 'Sem observações na semana solicitada. Exibindo a última semana do acervo'
+                : 'Semana solicitada'} · {temperaturas.periodo_exibido.inicio.split('-').reverse().join('/')} a {temperaturas.periodo_exibido.fim.split('-').reverse().join('/')} (UTC).</p>
+            )}
           </div>
         </div>
       )}
@@ -179,7 +183,7 @@ export const MonitoringPanel: React.FC<MonitoringPanelProps> = ({
               <span>
                 {alertaComLimiteDefinido
                   ? `Critério: ${temperaturas.alerta.dias_consecutivos_regra} dias seguidos`
-                  : 'Regra sem limiar validado'}
+                  : 'Medições ou referência insuficientes'}
               </span>
             </div>
           </div>

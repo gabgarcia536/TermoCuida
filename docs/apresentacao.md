@@ -14,7 +14,7 @@ Sugestão de divisão entre os dois integrantes; ajustem conforme as contribuiç
 
 ## 1:25–2:30 — Integrante 1: monitoramento
 [Abra Monitoramento e mostre o gráfico e o aviso do Plano B.]
-“O gráfico mostra máximas e mínimas da série disponível. Neste exemplo real, de 21 a 27 de novembro de 2026, registramos máxima de 37,8 °C e cinco dias seguidos acima de 33,45 °C. O critério acadêmico configurável usa três dias seguidos. A referência é uma média regional exploratória de novembro, acrescida de 5 °C, baseada em normais oficiais do INMET; não é um aviso oficial nem uma normal específica da estação. O INMET retornou HTTP 204 na rota pública de medições. Por isso o Plano B apresenta uma amostra real, com a data indicada, sem inventar temperaturas ou preencher lacunas com zero.”
+“O gráfico tenta mostrar os últimos sete dias. Em 29 de novembro, a estação de Nilópolis tinha medições entre 23 e 27 dentro da semana e duas datas sem leitura. A referência convencional mais próxima é Alto da Boa Vista, a 17,8 km da automática. A normal de novembro é 26,8 °C. Com a margem de 5 °C, o limite é 31,8 °C. As máximas dos dias 23, 24 e 25 ficaram acima dele. Esse é o indicador acadêmico da semana observada. Se toda a semana estiver vazia, o painel identifica explicitamente o último período do acervo.”
 
 ## 2:30–3:15 — Integrante 2: população
 [Abra População Idosa.]
@@ -26,7 +26,7 @@ Sugestão de divisão entre os dois integrantes; ajustem conforme as contribuiç
 
 ## 4:05–4:45 — Integrante 2: transparência e testes
 [Abra Sobre os Dados; mostre fontes, metodologia e referências. Se houver tempo, Histórico Anual.]
-“O sistema documenta URLs, datas de coleta, metodologia, referências e limitações. Oito testes automatizados verificam cálculos, estação mais próxima, regra de alerta, lacunas, contingência e escopo da referência regional. O histórico anual ainda é parcial; não extrapolamos uma semana de novembro para o ano inteiro.”
+“O sistema documenta URLs, datas de coleta, metodologia, referências e limitações. Os testes verificam a mudança do limite, a virada do mês e do ano, as lacunas e o tratamento de dias parciais. No histórico, contamos os dias pertencentes a episódios observados e exibimos a cobertura para evitar extrapolações.”
 
 ## 4:45–5:00 — Encerramento
 “O TermoCuida demonstra como integrar dados públicos de clima e saúde para orientar ações de prevenção, com transparência e respeito à privacidade. Obrigado.”

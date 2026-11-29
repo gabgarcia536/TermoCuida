@@ -80,7 +80,7 @@ export const TemperatureChart: React.FC<TemperatureChartProps> = ({ serie, limit
           viewBox={`0 0 ${width} ${height}`}
           style={{ width: '100%', minWidth: '580px', height: 'auto', display: 'block' }}
           role="img"
-          aria-label={`Gráfico de curvas de temperatura dos últimos sete dias: ${summaryText}`}
+          aria-label={`Gráfico de curvas de temperatura nos sete dias exibidos: ${summaryText}`}
         >
           <defs>
             <linearGradient id="maxLineGrad" x1="0" y1="0" x2="1" y2="0">
@@ -318,7 +318,7 @@ export const TemperatureChart: React.FC<TemperatureChartProps> = ({ serie, limit
           <span className="text-xs text-slate-500 font-medium">Janela de 7 dias contínuos</span>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm" aria-label="Tabela detalhada das temperaturas dos últimos sete dias">
+          <table className="w-full text-left text-sm" aria-label="Tabela detalhada das temperaturas nos sete dias exibidos">
             <thead className="bg-slate-50 dark:bg-slate-900 text-xs font-bold uppercase text-slate-500 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-4 py-3">Data</th>

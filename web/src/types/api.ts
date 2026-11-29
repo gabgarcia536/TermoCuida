@@ -46,6 +46,8 @@ export interface AlertaCalor {
   maior_sequencia_acima: number;
   dias_acima_limite: number;
   referencia_inmet: string;
+  referencia_local?: string;
+  limites_mensais?: Record<string, number | null>;
 }
 
 export interface TemperaturasResponse {
@@ -84,6 +86,7 @@ export interface PopulacaoResponse {
 export interface HistoricoAno {
   ano: number;
   dias_registrados: number;
+  dias_avaliados: number;
   dias_no_ano: number;
   cobertura_percentual: number;
   historico_incompleto: boolean;
@@ -121,7 +124,7 @@ export interface SobreResponse {
   ok: boolean;
   alerta_config: {
     validado: boolean;
-    limite_temperatura_c: number | null;
+    acrescimo_normal_c?: number;
     dias_consecutivos: number;
     referencia_inmet?: string;
     observacao?: string;

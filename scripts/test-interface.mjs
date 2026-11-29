@@ -25,7 +25,7 @@ try {
       await page.getByText(/A621.*VILA MILITAR/i).first().waitFor({ timeout: 30000 });
       await checkOverflow('Município');
       await nav(/2\. Monitoramento/);
-      await page.getByText('7 de 7 dias', { exact: true }).waitFor({ timeout: 30000 });
+      await page.getByText(/^[1-7] de 7 dias$/).waitFor({ timeout: 30000 });
       await checkOverflow('Monitoramento');
       await nav(/3\. População Idosa/);
       await page.getByText('29.542', { exact: true }).first().waitFor({ timeout: 30000 });

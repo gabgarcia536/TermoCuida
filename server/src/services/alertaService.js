@@ -1,136 +1,115 @@
 import fs from 'node:fs/promises';
 import { env } from '../config/env.js';
+import { loadOfflineEstacoes } from './fallbackService.js';
+import { haversineDistanceKm } from '../utils/geo.js';
+import path from 'node:path';
 
-/**
- * Lê a configuração de alerta diretamente do disco para refletir alterações sem recompilação.
- */
 export async function loadAlertaConfig(configPath = env.alertaConfigPath) {
-  const raw = await fs.readFile(configPath, 'utf-8');
-  return JSON.parse(raw);
+  return JSON.parse(await fs.readFile(configPath, 'utf8'));
 }
 
-/**
- * Avalia o risco de calor extremo a partir de uma série cronológica diária.
- * Dias sem medição (temperatura_maxima == null) permanecem como lacunas e quebram sequências consecutivas.
- */
-export function evaluateHeatAlert(dailySeries, config, codigoEstacao = null) {
-  const requiredDays = Number(config?.dias_consecutivos) > 0 ? Number(config.dias_consecutivos) : 3;
-  const threshold = config?.limite_temperatura_c;
-  const isValidated = Boolean(config?.validado) && typeof threshold === 'number' && Number.isFinite(threshold);
-
-  const escopo = config?.escopo;
-  const foraDoEscopo = escopo && (codigoEstacao !== escopo.codigo_estacao || dailySeries.length === 0 || dailySeries.some(day => Number(day?.data_referencia?.slice(5, 7)) !== escopo.mes));
-  if (foraDoEscopo) {
-    return {
-      validado: false, nivel: 'indisponivel', titulo: 'Referência regional indisponível', icone: 'info',
-      descricao: 'A referência acadêmica provisória só se aplica à estação A621 em novembro. Não há limiar local disponível para esta estação ou período.',
-      limite_temperatura_c: null, dias_consecutivos_regra: requiredDays,
-      maior_sequencia_acima: 0, dias_acima_limite: 0, referencia_inmet: config.referencia_inmet,
-    };
-  }
-  if (!isValidated) {
-    return {
-      validado: false,
-      nivel: 'indisponivel',
-      titulo: 'Alerta indisponível',
-      icone: 'info',
-      descricao:
-        'O limite de temperatura ainda não foi validado com fonte oficial do INMET. Os dados meteorológicos continuam exibidos sem classificação de risco.',
-      limite_temperatura_c: null,
-      dias_consecutivos_regra: requiredDays,
-      maior_sequencia_acima: 0,
-      dias_acima_limite: 0,
-      referencia_inmet: config?.referencia_inmet || 'https://portal.inmet.gov.br/',
-    };
-  }
-
-  let currentStreak = 0;
-  let maxStreak = 0;
-  let totalDaysAbove = 0;
-
-  for (const day of dailySeries) {
-    if (typeof day?.temperatura_maxima === 'number' && Number.isFinite(day.temperatura_maxima)) {
-      if (day.temperatura_maxima > threshold) {
-        currentStreak += 1;
-        totalDaysAbove += 1;
-        if (currentStreak > maxStreak) {
-          maxStreak = currentStreak;
-        }
-      } else {
-        currentStreak = 0;
+let referencias;
+async function mapearReferencias() {
+  const [estacoes, arquivo] = await Promise.all([
+    loadOfflineEstacoes(),
+    fs.readFile(path.join(env.dataDir, 'normais_tmax_1991_2020.json'), 'utf8'),
+  ]);
+  const normais = JSON.parse(arquivo).estacoes;
+  const mapa = new Map();
+  for (const estacao of estacoes) {
+    if (!Number.isFinite(estacao.latitude) || !Number.isFinite(estacao.longitude)) continue;
+    let proxima = null;
+    let menor = Infinity;
+    for (const normal of normais) {
+      const km = haversineDistanceKm(estacao.latitude, estacao.longitude, normal.latitude, normal.longitude);
+      if (km < menor) {
+        menor = km;
+        proxima = normal;
       }
+    }
+    if (proxima) mapa.set(estacao.codigo_estacao, { ...proxima, distancia_km: Number(menor.toFixed(1)) });
+  }
+  return mapa;
+}
+
+export async function configParaEstacao(code, configPath) {
+  const config = await loadAlertaConfig(configPath);
+  if (!Number.isFinite(config.acrescimo_normal_c)) return config;
+  referencias ??= mapearReferencias().catch(error => { referencias = null; throw error; });
+  return { ...config, normal: (await referencias).get(code) };
+}
+
+export function limiteDoDia(data, config, code) {
+  if (!config?.validado) return null;
+  const mes = Number(data?.slice(5, 7));
+  if (Number.isFinite(config.acrescimo_normal_c)) {
+    const normal = config.normal?.mensais[mes - 1];
+    return Number.isFinite(normal) ? Number((normal + config.acrescimo_normal_c).toFixed(2)) : null;
+  }
+  if (config.escopo && (config.escopo.codigo_estacao !== code || config.escopo.mes !== mes)) return null;
+  return Number.isFinite(config.limite_temperatura_c) ? config.limite_temperatura_c : null;
+}
+
+// Ordenar antes da análise permite reconhecer episódios que atravessam meses e anos.
+export function analisarSequencias(serie, config, code) {
+  const diasNecessarios = config.dias_consecutivos;
+  const episodios = new Set();
+  const avaliados = new Set();
+  const limites = new Set();
+  let sequencia = [];
+  let anterior = null;
+  let maior = 0;
+  let acima = 0;
+  for (const dia of serie) {
+    const data = dia.data_referencia;
+    const instante = Date.parse(data + 'T00:00:00Z');
+    if (instante - anterior !== 86400000) sequencia = [];
+    anterior = instante;
+    const limite = limiteDoDia(data, config, code);
+    if (limite !== null) limites.add(limite);
+    const maxima = dia.temperatura_maxima;
+    const valido = limite !== null && Number.isFinite(maxima);
+    // Uma observação acima confirma o excesso; um dia parcial abaixo não exclui um pico.
+    if (valido && (maxima > limite || dia.registros_validos == null || dia.registros_validos >= 24)) avaliados.add(data);
+    if (valido && maxima > limite) {
+      sequencia.push(data);
+      acima++;
+      maior = Math.max(maior, sequencia.length);
+      if (sequencia.length === diasNecessarios) for (const d of sequencia) episodios.add(d);
+      if (sequencia.length > diasNecessarios) episodios.add(data);
     } else {
-      // Lacuna de medição nunca é tratada como zero nem preserva sequência consecutiva.
-      currentStreak = 0;
+      sequencia = [];
     }
   }
+  return { episodios, avaliados, limites, maior, acima };
+}
 
-  const validDays = dailySeries.filter(day => typeof day?.temperatura_maxima === 'number' && Number.isFinite(day.temperatura_maxima)).length;
-  if (maxStreak < requiredDays && (validDays === 0 || validDays < dailySeries.length)) {
-    return {
-      validado: true, nivel: 'indisponivel', titulo: 'Dados insuficientes', icone: 'info',
-      descricao: 'Há lacunas de medição; não é possível excluir uma sequência de calor extremo.',
-      limite_temperatura_c: threshold, dias_consecutivos_regra: requiredDays,
-      maior_sequencia_acima: maxStreak, dias_acima_limite: totalDaysAbove,
-      referencia_inmet: config?.referencia_inmet || 'https://portal.inmet.gov.br/',
-    };
+export function evaluateHeatAlert(dailySeries, config, code = null) {
+  const { episodios, avaliados, limites, maior, acima } = analisarSequencias(dailySeries, config, code);
+  const dias = config.dias_consecutivos;
+  let nivel, titulo, descricao;
+  if (episodios.size) {
+    nivel = 'vermelho'; titulo = 'Sequência de calor no período';
+    descricao = 'A máxima ultrapassou a referência mensal por ' + maior + ' dias consecutivos na semana exibida.';
+  } else if (!dailySeries.length || avaliados.size < dailySeries.length) {
+    nivel = 'indisponivel'; titulo = 'Dados insuficientes para classificar o período';
+    descricao = 'Há dias sem máxima completa ou sem referência mensal aplicável.';
+  } else if (maior === dias - 1 && maior > 0) {
+    nivel = 'laranja'; titulo = 'Atenção ao calor persistente';
+    descricao = maior + ' dias consecutivos acima da referência no período.';
+  } else if (acima) {
+    nivel = 'amarelo'; titulo = 'Pico de temperatura no período';
+    descricao = acima + ' dia(s) acima da referência mensal.';
+  } else {
+    nivel = 'normal'; titulo = 'Sem sequência de calor no período';
+    descricao = 'As máximas observadas ficaram dentro da referência configurada.';
   }
-
-  if (maxStreak >= requiredDays) {
-    return {
-      validado: true,
-      nivel: 'vermelho',
-      titulo: escopo ? 'Indicador acadêmico: calor acima da referência regional' : 'Alerta de Calor Extremo',
-      icone: 'alert-octagon',
-      descricao: `Temperatura máxima acima de ${threshold} °C por ${maxStreak} dias consecutivos (regra configurada: ${requiredDays} dias).`,
-      limite_temperatura_c: threshold,
-      dias_consecutivos_regra: requiredDays,
-      maior_sequencia_acima: maxStreak,
-      dias_acima_limite: totalDaysAbove,
-      referencia_inmet: config?.referencia_inmet || 'https://portal.inmet.gov.br/',
-    };
-  }
-
-  if (maxStreak === requiredDays - 1 && requiredDays >= 2) {
-    return {
-      validado: true,
-      nivel: 'laranja',
-      titulo: 'Atenção: Calor Persistente',
-      icone: 'alert-triangle',
-      descricao: `Temperatura máxima acima de ${threshold} °C por ${maxStreak} dias consecutivos; próximo ao limiar de ${requiredDays} dias.`,
-      limite_temperatura_c: threshold,
-      dias_consecutivos_regra: requiredDays,
-      maior_sequencia_acima: maxStreak,
-      dias_acima_limite: totalDaysAbove,
-      referencia_inmet: config?.referencia_inmet || 'https://portal.inmet.gov.br/',
-    };
-  }
-
-  if (totalDaysAbove >= 1) {
-    return {
-      validado: true,
-      nivel: 'amarelo',
-      titulo: 'Observação: Pico de Temperatura',
-      icone: 'sun',
-      descricao: `${totalDaysAbove} dia(s) com máxima acima de ${threshold} °C no período, sem sequência de ${requiredDays} dias consecutivos.`,
-      limite_temperatura_c: threshold,
-      dias_consecutivos_regra: requiredDays,
-      maior_sequencia_acima: maxStreak,
-      dias_acima_limite: totalDaysAbove,
-      referencia_inmet: config?.referencia_inmet || 'https://portal.inmet.gov.br/',
-    };
-  }
-
   return {
-    validado: true,
-    nivel: 'normal',
-    titulo: 'Dentro do Limite Configurado',
-    icone: 'check-circle',
-    descricao: `Nenhum dia no período ultrapassou ${threshold} °C.`,
-    limite_temperatura_c: threshold,
-    dias_consecutivos_regra: requiredDays,
-    maior_sequencia_acima: 0,
-    dias_acima_limite: 0,
-    referencia_inmet: config?.referencia_inmet || 'https://portal.inmet.gov.br/',
+    validado: limites.size > 0, nivel, titulo, descricao,
+    limite_temperatura_c: limites.size === 1 ? [...limites][0] : null,
+    referencia_local: Number.isFinite(config.normal?.distancia_km) ? config.normal.nome + ' (' + config.normal.codigo + ', ' + config.normal.uf + '), a ' + config.normal.distancia_km.toLocaleString('pt-BR') + ' km da estação de medição' : null,
+    limites_mensais: Object.fromEntries(dailySeries.map(d => [d.data_referencia.slice(0,7), limiteDoDia(d.data_referencia, config, code)])),
+    dias_consecutivos_regra: dias, maior_sequencia_acima: maior,
+    dias_acima_limite: acima, referencia_inmet: config.referencia_inmet,
   };
 }

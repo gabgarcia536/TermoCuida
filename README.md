@@ -176,22 +176,13 @@ npm test
    - `temperaturas_inmet.json` (168 registros horários UTC da estação `A621`, de `2026-11-21` a `2026-11-27`)
 2. Sempre que uma API oficial falha ou retorna vazio (como o endpoint `/estacao/...` do INMET retornando HTTP 204 sem `INMET_API_TOKEN`), o servidor consulta o Supabase e, em seguida, os arquivos locais de `data/`.
 3. A resposta retorna `modo_offline: true` e exibe o aviso `"Dados de [data de referência] (modo offline)."` sem apresentar dados históricos como atuais.
-4. Quando não há dados locais para o município/estação selecionado (por exemplo, estações diferentes de `A621`), o sistema informa a indisponibilidade sem substituir por dados de outro município.
+4. O acervo nacional acrescenta 136.132 registros diários de 562 estações em 26 UFs (janeiro a outubro de 2026). Quando há observações na semana solicitada, o gráfico preserva as datas sem medição. Na ausência de dados na semana, o painel identifica o período histórico exibido. Uma estação nunca empresta medições à outra.
 
----
+## 8. Regra de alerta e histórico anual
 
-## 8. Regra de Alerta e Limitações
+O limite diário é a normal de máxima do mês da estação convencional georreferenciada mais próxima da automática + 5 °C. A normal vem da [planilha TMAX do INMET](https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx). A anomalia se baseia na [explicação do INMET para avisos de onda de calor](https://portal.inmet.gov.br/noticias/inmet-emite-alerta-para-onda-de-calor-nos-pr%C3%B3ximos-dias). O TermoCuida usa uma regra acadêmica retrospectiva: três máximas diárias consecutivas estritamente acima dos respectivos limites. Configure a anomalia e a duração em `config/alerta.json`. Falta de referência ou observação limita a classificação.
 
-- A regra de alerta é configurável em `config/alerta.json` (`validado`, `limite_temperatura_c`, `dias_consecutivos`).
-- A configuração de demonstração utiliza um limiar regional provisório de **33,45 °C**, restrito à estação A621 e a séries inteiramente de novembro: média aritmética simples das 11 normais de novembro do RJ (1991–2020), 28,44545… °C, acrescida de 5 °C. Os valores originais estão em [data/normais_rj_novembro.json](data/normais_rj_novembro.json), extraídos da aba TMAX, coluna N, da [planilha oficial](https://portal.inmet.gov.br/uploads/normais/Normal-Climatologica-TMAX.xlsx). A621 não consta na planilha. O valor é uma comparação regional exploratória, não uma normal da estação, não foi validado clinicamente e não é um aviso oficial do INMET.
-- A regra acadêmica de três dias consecutivos acima do limiar se inspira no [critério de aviso de onda de calor publicado pelo INMET](https://portal.inmet.gov.br/noticias/inmet-emite-alerta-para-onda-de-calor-nos-pr%C3%B3ximos-dias); a aplicação usa observações passadas, não previsões. O INMET também utiliza comparações estaduais de máximas médias de estações convencionais em suas análises ([exemplo de janeiro de 2026](https://portal.inmet.gov.br/noticias/temperaturas-acima-da-m%C3%A9dia-no-estado-do-rio-de-janeiro-em-janeiro-de-2026)), sem que isso transforme nossa média simples em um indicador oficial.
-- Para outras estações ou períodos mistos/fora de novembro, a classificação é indisponível. O histórico anual não extrapola esse limiar para outros meses. A ausência de alerta não significa ausência de risco para a saúde.
-- **Limitações atuais:**
-  - Sem `INMET_API_TOKEN`, o endpoint REST de medições por estação retorna HTTP 204 e apenas a estação `A621` possui amostra meteorológica local (7 dias: `21/11/2026` a `27/11/2026`).
-  - O histórico anual apresenta cobertura parcial (`7 / 365` dias = `1,92%`) e sinaliza explicitamente histórico incompleto.
-  - Indicadores demográficos representam população potencialmente exposta, não casos clínicos.
-
----
+O desafio extra apresenta a quantidade de dias em episódios confirmados por ano, com cobertura por estação. Consulte o [método, as fontes geográficas e as limitações](docs/historico-inmet.md).
 
 ## 9. Prompts Utilizados e Correções Realizadas
 
@@ -206,7 +197,7 @@ npm test
 
 Importe o repositório na raiz (não em `web/`). A configuração `vercel.json` instala as dependências com os lockfiles existentes, executa os testes, compila o React e encaminha as rotas `/api/*` a uma função Node que reutiliza o Express. As amostras JSON e a configuração do indicador são incluídas na função; o banco persistente continua sendo o Supabase. O cache de uma hora em memória é por instância da função e pode ser descartado pela hospedagem.
 
-Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambiente do projeto Vercel (Production). Nunca publique o arquivo `.env`. `INMET_API_TOKEN` permanece opcional até ser obtido. Após o deploy, confira `/api/health` e `/api/municipios/3303203/painel`; confirme a conexão com o banco e teste as sete telas. O limite regional de demonstração não é aviso oficial.
+Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambiente do projeto Vercel (Production). Nunca publique o arquivo `.env`. `INMET_API_TOKEN` permanece opcional até ser obtido. Após o deploy, confira `/api/health` e `/api/municipios/3303203/painel`; confirme a conexão com o banco e teste as sete telas. A classificação semanal é retrospectiva.
 
 
 ## Auditoria de entrega — 29/11/2026
@@ -215,7 +206,6 @@ Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambient
 - PostgreSQL/Supabase foi escolhido por persistência entre deploys e instâncias serverless, integridade relacional (PK/FK) e acesso por credencial exclusiva do servidor. Scripts: [estrutura](termocuida_banco_sql/estrutura.sql) e [carga real](termocuida_banco_sql/carga_real.sql).
 - Níveis conforme o enunciado: A = REST sem cadastro, B = acesso com credencial, C = arquivos públicos/exportação. A rota autenticada do INMET ainda não foi validada com credencial ativa. A planilha de normais é nível C. Fontes bibliográficas não são APIs.
 - O catálogo `data/amostra.json` registra URLs, coleta, escopo e arquivos reais. Exemplos adicionais de respostas preservadas, em trechos: municípios RJ (UF 33): `[{"id":3300100,"nome":"Angra dos Reis",…}]` em `data/municipios_ibge.json`; malhas RJ (UF 33, intrarregiao=municipio): `[{"id":"3300100","centroide":{"longitude":-44.3856,"latitude":-22.9364},…}]` em `data/malhas_rj_ibge.json`; metadados agregado 9514: `{"id":9514,"nome":"População residente, por sexo, idade e forma de declaração da idade",…}` em `data/metadados_ibge.json`. As reticências indicam campos omitidos. A resposta observada da rota pública de temperatura foi HTTP 204, sem corpo; a amostra A621 foi exportada do portal para 21–27/11/2026 UTC, não dessa rota. A consulta de estados é registrada na tabela de endpoints, sem amostra integral específica preservada nesta versão.
-- A referência regional de novembro é restrita à demonstração retrospectiva da A621. Não é normal climatológica da estação, aviso oficial nem diagnóstico. O histórico anual está incompleto, portanto o desafio extra ainda não é atendido integralmente.
 - Revisão de interface: linguagem simples, foco visível, menu móvel com breakpoint consistente, alternativa em tabela, checklist apenas local. A conformidade WCAG AA integral ainda exige auditoria prática em navegador.
 - Os estudantes devem complementar o README com os prompts efetivamente utilizados por cada integrante e suas contribuições reais; não se deve atribuir autoria fictícia.
 
@@ -235,4 +225,4 @@ Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` nas variáveis de ambient
 - [Checklist de validação e resultados HTTP](docs/validacao.md)
 - [Registro de prompts e contribuições da dupla](docs/prompts-e-contribuicoes.md)
 
-- [Procedimento para ampliar o histórico e calcular uma referência local](docs/historico-inmet.md) (aguardando arquivos oficiais).
+- [Procedimento para ampliar o histórico e calcular uma referência local](docs/historico-inmet.md).

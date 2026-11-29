@@ -32,7 +32,7 @@ export async function loadSampleIndex(dataDir = env.dataDir) {
     return {...index, arquivos: [...index.arquivos, {
       id: 'temperaturas_nacionais_inmet', arquivo: 'temperaturas_nacionais_inmet.json', fonte: 'INMET — acervo anual',
       url: archive.fonte, data_coleta: archive.data_coleta, registros: stations.reduce((sum, rows) => sum + rows.length, 0),
-      escopo: stations.length + ' estações com medições; acervo de janeiro a outubro de 2026',
+      escopo: stations.length + ' estações com medições; período do arquivo: ' + (archive.periodo_acervo?.inicio ?? 'não informado') + ' a ' + (archive.periodo_acervo?.fim ?? 'não informado'),
     }]};
   } catch (error) { if (error.code === 'ENOENT') return index; throw error; }
 }

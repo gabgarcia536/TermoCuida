@@ -9,7 +9,7 @@ import { getEstacoes } from '../src/services/estacaoService.js';
 import { loadOfflineEstacoes, loadOfflineMunicipiosRj, loadOfflinePopulacaoSample, loadOfflineTemperaturasNacionais } from '../src/services/fallbackService.js';
 import { getMunicipiosByUf } from '../src/services/ibgeService.js';
 import { calculateElderlyProportion, getPopulacaoIdosa, parseIbgeElderlyResponse } from '../src/services/populacaoService.js';
-import { buildSevenDaySeries, getTemperaturasEstacao, getHistoricoAnualEstacao } from '../src/services/temperaturaService.js';
+import { buildSevenDaySeries, summarizeAnnualHistory, getTemperaturasEstacao, getHistoricoAnualEstacao } from '../src/services/temperaturaService.js';
 import { MemoryTtlCache } from '../src/utils/cache.js';
 import { findNearestOperatingStation, haversineDistanceKm } from '../src/utils/geo.js';
 
@@ -180,6 +180,7 @@ test('7. Alteração do limite no arquivo config/alerta.json reflete imediatamen
       supabase: null,
       cache,
       alertaConfigPath: configPath,
+      referenceDate: '2026-11-27',
     });
     assert.equal(antes.alerta.nivel, 'indisponivel');
 
@@ -196,6 +197,7 @@ test('7. Alteração do limite no arquivo config/alerta.json reflete imediatamen
       supabase: null,
       cache,
       alertaConfigPath: configPath,
+      referenceDate: '2026-11-27',
     });
     assert.equal(depois.alerta.validado, true);
     assert.equal(depois.alerta.nivel, 'vermelho');
@@ -279,4 +281,37 @@ test('13. Leitor do acervo compacto preserva estação, data e lacunas', async (
     assert.equal(rows[1].registros_validos,12);
     assert.deepEqual(await loadOfflineTemperaturasNacionais('A636',dir),[]);
   } finally { await fs.rm(dir,{recursive:true,force:true}); }
+});
+
+test('Limites mensais, virada de ano e interrupção por lacuna', () => {
+  const normal = {mensais: Array(12).fill(28)};
+  normal.mensais[11] = 25;
+  const config = {validado:true, dias_consecutivos:3, acrescimo_normal_c:5, normal};
+  const rows = [
+    ['2025-12-30',31], ['2025-12-31',31], ['2026-01-01',34],
+    ['2026-01-03',34], ['2026-01-04',33], ['2026-01-05',34],
+  ].map(([data_referencia,temperatura_maxima]) => ({data_referencia,temperatura_maxima,registros_validos:24}));
+  const [anoNovo,anoAnterior] = summarizeAnnualHistory(rows,config);
+  assert.equal(anoAnterior.dias_calor_extremo,2);
+  assert.equal(anoNovo.dias_calor_extremo,1);
+  assert.equal(evaluateHeatAlert(rows,config).maior_sequencia_acima,3);
+  assert.equal(evaluateHeatAlert(rows,{...config,acrescimo_normal_c:10}).nivel,'normal');
+  normal.mensais[0] = null;
+  assert.equal(evaluateHeatAlert(rows,config).nivel,'indisponivel');
+});
+
+test('Uma janela recente conserva os dias finais sem medição', async () => {
+  const res = await getTemperaturasEstacao('A621',{forceOffline:true,supabase:null,referenceDate:'2026-11-29'});
+  assert.equal(res.periodo_exibido.fim,'2026-11-29');
+  assert.equal(res.data_referencia,'2026-11-27');
+  assert.equal(res.serie_7_dias.at(-1).temperatura_maxima,null);
+  assert.equal(res.alerta.limite_temperatura_c,31.8);
+  assert.equal(res.alerta.nivel,'vermelho');
+});
+
+test('Um dia com poucas horas não comprova uma máxima abaixo do limite', () => {
+  const cfg = {validado:true,limite_temperatura_c:35,dias_consecutivos:3};
+  const dias = [1,2,3].map(d => ({data_referencia:'2026-01-0'+d,temperatura_maxima:32,registros_validos:5}));
+  assert.equal(evaluateHeatAlert(dias,cfg).nivel,'indisponivel');
+  assert.equal(evaluateHeatAlert(dias.map(d=>({...d,temperatura_maxima:36})),cfg).nivel,'vermelho');
 });
