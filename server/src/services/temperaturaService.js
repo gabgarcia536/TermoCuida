@@ -349,6 +349,7 @@ export function summarizeAnnualHistory(rows, alertaConfig) {
 export async function getHistoricoAnualEstacao(codigoEstacao, {
   supabase = getSupabaseClient(),
   alertaConfigPath = env.alertaConfigPath,
+  nationalSampleLoader = loadOfflineTemperaturasNacionais,
 } = {}) {
   const code = String(codigoEstacao || '').trim().toUpperCase();
   const alertaConfig = await loadAlertaConfig(alertaConfigPath);

@@ -249,3 +249,10 @@ test('10. Plano B nacional usa somente a estação solicitada e mantém a data h
   const other = await getTemperaturasEstacao('A999',options);
   assert.equal(other.disponivel,false);
 });
+
+
+test('11. Histórico sem registros retorna indisponível, sem exceção', async () => {
+  const result = await getHistoricoAnualEstacao('A999',{supabase:null,nationalSampleLoader:async()=>[]});
+  assert.equal(result.disponivel,false);
+  assert.deepEqual(result.anos,[]);
+});
